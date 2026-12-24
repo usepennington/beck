@@ -28,8 +28,8 @@
          (Beck.Docs.Client), so the static site keeps working with no server. Pinned to
          the installed 10.0.x ASP.NET runtime. The .Server package gives the host the
          WebAssembly render-mode wiring (not in the shared framework). -->
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.9" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.9" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.16" />
     <!-- Monaco (the VS Code editor) for the playground: schema-aware YAML completions /
          hover, driven from C# off Beck.BeckSchema. Ships Monaco as static web assets under
          _content/BlazorMonaco/, which flow into the host's static export. -->
@@ -39,7 +39,7 @@
     <!-- Beck: pure-C# SVG renderer. YamlDotNet is its only runtime
          dependency; SkiaSharp/HarfBuzzSharp back the optional Beck.Skia
          exact-measurement plug-in. -->
-    <PackageVersion Include="YamlDotNet" Version="18.1.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <PackageVersion Include="SkiaSharp" Version="2.88.9" />
     <PackageVersion Include="HarfBuzzSharp" Version="7.3.0.3" />
   </ItemGroup>
