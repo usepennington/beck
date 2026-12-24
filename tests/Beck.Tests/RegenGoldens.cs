@@ -64,6 +64,9 @@ public sealed class RegenGoldens
             ("sketch", "arch-kitchen", "sk3tchg0", SketchStyle.Instance),
             ("extrude", "arch-kitchen", "extrud30", ExtrudeStyle.Instance),
             ("circuit", "arch-kitchen", "c1rcu1t0", CircuitStyle.Instance),
+            ("soft", "arch-kitchen", "s0fts0ft", SoftStyle.Instance),
+            ("tonal", "arch-kitchen", "t0na1t0n", TonalStyle.Instance),
+            ("halo", "arch-kitchen", "ha10ha10", HaloStyle.Instance),
         };
         var svgDir = Path.Combine(_goldenDir, "svg");
         var edits = 0;

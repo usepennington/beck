@@ -6,7 +6,7 @@ sectionLabel: Cross-cutting
 uid: docs.guide.custom-styles
 ---
 
-This guide shows you how to build your own style when none of the [nine
+This guide shows you how to build your own style when none of the [twelve
 built-ins](/docs/guides/styles) is quite right. A style is the public `BeckStyle` record, so you
 compose one by deriving from the closest built-in with a `with` expression, then registering it so a
 document's `meta.style` can name it. You do not build a `BeckStyle` from scratch — every field is

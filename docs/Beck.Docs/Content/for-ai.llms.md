@@ -78,7 +78,7 @@ field tables and defaults, see the [YAML schema reference](/docs/reference/yaml)
 | `title`, `subtitle` | string | — |
 | `direction` | `TB` `BT` `LR` `RL` | `TB` |
 | `theme` | `auto` `light` `dark` | `auto` (follows host page) |
-| `style` | `classic` `minimal` `terminal` `blueprint` `glow` `brutalist` `sketch` `extrude` `circuit` (or a registered custom name) | `classic` |
+| `style` | `classic` `minimal` `terminal` `blueprint` `glow` `brutalist` `sketch` `extrude` `circuit` `soft` `tonal` `halo` (or a registered custom name) | `classic` |
 | `animate` | bool | `true` |
 | `loop` | bool | `true` (`false` plays once) |
 | `fit` | `shrink` `scroll` | `shrink` |

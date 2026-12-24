@@ -23,6 +23,9 @@ public enum PacketGlyph
     /// <summary>An elongated rounded-rect capsule oriented along the path — a transit-map "train"
     /// packet for custom styles (no built-in uses it).</summary>
     Train,
+    /// <summary>A compact rounded capsule oriented along the path (halo's packet) — shorter and
+    /// lighter than <see cref="Train"/>: about 2.25× as long as it is tall.</summary>
+    Capsule,
 }
 
 /// <summary>
@@ -59,6 +62,10 @@ public enum PulseEffect
     /// <summary>Circuit's status LED: a small dot in the card's top-right corner blinks once as the
     /// signal lands. Position is baked geometry; only opacity animates.</summary>
     Led,
+    /// <summary>Halo's shadow swell: no ring at all — a soft accent-coloured shadow blooms out from
+    /// <em>under</em> the card (an outside-only blurred copy of the card silhouette) and eases away,
+    /// as if the card lifted for a beat. The card face itself is never tinted.</summary>
+    Bloom,
 }
 
 /// <summary>
@@ -428,7 +435,35 @@ public sealed record BeckStyle
 /// typography family strings, dash patterns, and shadow/halo values. Built-in styles are trusted and
 /// bypass the scan, so a token value must not rely on those characters.
 /// </remarks>
-public sealed record StyleTokens(IReadOnlyList<(string Name, string Value)> Entries);
+/// <para><b>Opt-in tokens.</b> A few shape rules only consult a token when the style's
+/// <em>light</em> table declares it, so styles that don't (classic included) stay byte-identical:
+/// <c>--beck-group-fill</c> (group boxes fill with it instead of <c>none</c>),
+/// <c>--beck-icon-fg</c> (the glyph colour on an icon chip, instead of the accent — for solid
+/// accent chips), and <c>--beck-status-fg</c> (status-pill text, instead of the pill's own colour —
+/// for solid pills).</para>
+public sealed record StyleTokens(IReadOnlyList<(string Name, string Value)> Entries)
+{
+    /// <summary>The opt-in group-box fill token.</summary>
+    public const string GroupFill = "--beck-group-fill";
+    /// <summary>The opt-in icon-chip glyph colour token.</summary>
+    public const string IconFg = "--beck-icon-fg";
+    /// <summary>The opt-in status-pill text colour token.</summary>
+    public const string StatusFg = "--beck-status-fg";
+
+    /// <summary>True when this table declares <paramref name="name"/>.</summary>
+    public bool Has(string name)
+    {
+        foreach (var e in Entries)
+        {
+            if (e.Name == name)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
 
 /// <summary>
 /// Family stacks + the per-role typography table. <see cref="SansFamily"/>/<see cref="MonoFamily"/>
@@ -534,6 +569,23 @@ public sealed record StyleMix
     public required int NarrationFill { get; init; }
     /// <summary>Narration bar border tint.</summary>
     public required int NarrationBorder { get; init; }
+
+    /// <summary>
+    /// Accent tint mixed into the node surface <em>at the node</em> (tonal's filled cards):
+    /// <c>color-mix(in srgb, var(--beck-accent) N%, var(--beck-node-bg))</c>. Resolved on the node
+    /// rect itself, so each node tints toward its <em>own</em> accent — which a root-level
+    /// <c>--beck-node-bg</c> token mix cannot do. <c>0</c> (classic, and every style that doesn't
+    /// set it) keeps the plain <c>var(--beck-node-bg)</c> fill — byte-identical.
+    /// </summary>
+    public int NodeFill { get; init; }
+
+    /// <summary>
+    /// Status-pill outline tint (halo's outlined pills): a hairline stroke of
+    /// <c>color-mix(in srgb, &lt;pill colour&gt; N%, transparent)</c> around the pill. Pair it with
+    /// <see cref="StatusPill"/> <c>= 0</c> for an unfilled, outlined pill. <c>0</c> (classic, and
+    /// every style that doesn't set it) draws no outline — byte-identical.
+    /// </summary>
+    public int StatusPillStroke { get; init; }
 }
 
 /// <summary>Dash patterns by role.</summary>
@@ -1156,6 +1208,27 @@ public sealed record StyleGeometry
     /// on-edge label and never runs off the always-positive canvas above the well-margined group boxes).
     /// </summary>
     public double DimensionTick { get; init; } = 0;
+
+    /// <summary>
+    /// Stroke width (px) of the <em>dashed-outline</em> node variants — external and ghost nodes —
+    /// when it must differ from <see cref="NodeStroke"/>. A borderless style
+    /// (<see cref="NodeStroke"/> <c>= 0</c>: soft, tonal) sets this so those variants, whose whole
+    /// identity is the dashed outline, still draw one; a hairline style (halo) sets it so the dashes
+    /// stay legible. When set, the outline is also coloured with a fixed half-accent mix over
+    /// <c>--beck-node-border</c> rather than the style's card-border tint. <c>0</c> (classic, and
+    /// every style that doesn't set it) leaves them on <see cref="NodeStroke"/> — byte-identical.
+    /// </summary>
+    public double OutlineStroke { get; init; } = 0;
+
+    /// <summary>
+    /// When non-zero, group labels are drawn <em>inside</em> the group box — left-aligned this many
+    /// px in from the box's left edge and down from its top edge — with no backing pill, instead of
+    /// straddling the top border on a surface-coloured pill. For styles whose group is a filled wash
+    /// or panel (soft, tonal, halo), where a pill cut into the top edge reads as a notch. Keep it
+    /// within the layout's 28px group top padding (14 centres the label in it). <c>0</c> (classic,
+    /// and every style that doesn't set it) keeps the on-border label — byte-identical.
+    /// </summary>
+    public double GroupLabelInset { get; init; } = 0;
 
     // ---- insets (derived from NodeStroke — the single source of truth) ----
     /// <summary>Render inset per side: half the node stroke, so a centre-aligned stroke stays inside

@@ -182,8 +182,15 @@ internal static class SvgRenderer
                 var r = layout.Groups[g.Id];
                 var glSpec = style.Typography.Roles.Of(FontRole.GroupLabel);
                 var lw = measurer.Measure(g.Label, FontRole.GroupLabel, glSpec).Width;
-                double lx = r.X + 14, ly = r.Y;
-                body.Append($"<rect class=\"beck-group-label-bg\" x=\"{N(lx - 5.6)}\" y=\"{N(ly - 8)}\" width=\"{N(lw + 11.2)}\" height=\"16\" rx=\"{N(geo.GroupLabelBgRadius)}\"/>");
+                // GroupLabelInset (soft/tonal/halo): the label sits inside the box with no backing
+                // pill. 0 (classic) keeps the on-border label + pill — byte-identical.
+                var inset = geo.GroupLabelInset;
+                double lx = r.X + (inset > 0 ? inset : 14), ly = r.Y + inset;
+                if (inset <= 0)
+                {
+                    body.Append($"<rect class=\"beck-group-label-bg\" x=\"{N(lx - 5.6)}\" y=\"{N(ly - 8)}\" width=\"{N(lw + 11.2)}\" height=\"16\" rx=\"{N(geo.GroupLabelBgRadius)}\"/>");
+                }
+
                 body.Append($"<text class=\"beck-group-label\" x=\"{N(lx)}\" y=\"{N(ly)}\" dominant-baseline=\"central\" ")
                     .Append($"font-size=\"{N(glSpec.SizePx)}\" font-weight=\"{P(glSpec.Weight)}\" letter-spacing=\"{SvgWriter.Ls(glSpec.LetterSpacingEm)}\" style=\"fill:{SvgWriter.Attr(g.Accent)}\">{SvgWriter.Text(g.Label.ToUpperInvariant())}</text>");
             }
@@ -673,8 +680,8 @@ internal static class SvgRenderer
     /// <summary>A status pill — chip bg tinted by the status-pill ratio + coloured text — at (x, sy).</summary>
     private static void StatusPill(StringBuilder sb, string text, string color, double x, double sy, double h, ITextMeasurer m, BeckStyle style, bool guard) =>
         StatusChip(sb, text, x, sy, h, m, style, guard,
-            "", $" style=\"fill:color-mix(in srgb,{color} {P(style.Mix.StatusPill)}%,transparent)\"",
-            "", $" style=\"fill:{color}\"");
+            "", $" style=\"fill:color-mix(in srgb,{color} {P(style.Mix.StatusPill)}%,transparent){(style.Mix.StatusPillStroke > 0 ? $";stroke:color-mix(in srgb,{color} {P(style.Mix.StatusPillStroke)}%,transparent);stroke-width:{N(style.Geometry.HairlineStroke)}" : "")}\"",
+            "", $" style=\"fill:{(style.LightTokens.Has(StyleTokens.StatusFg) ? $"var({StyleTokens.StatusFg})" : color)}\"");
 
     private static void EmitPill(StringBuilder sb, NodeModel node, double w, double h, ITextMeasurer m, string hash, BeckStyle style, bool guard)
     {
@@ -846,7 +853,7 @@ internal static class SvgRenderer
         {
             var chipY = h / 2 - geo.IconW / 2;
             sb.Append($"<rect class=\"beck-icon-chip\" x=\"{N(padHalf)}\" y=\"{N(chipY)}\" width=\"{N(geo.IconW)}\" height=\"{N(geo.IconW)}\" rx=\"{N(geo.IconChipRadius)}\"/>");
-            sb.Append(IconSvg(node.Icon!, padHalf + 7, chipY + 7, 20));
+            sb.Append(IconSvg(node.Icon!, padHalf + 7, chipY + 7, 20, ChipGlyph(style)));
         }
 
         var statusChipH = geo.StatusChipH;
@@ -1016,7 +1023,7 @@ internal static class SvgRenderer
         {
             var chipY = h / 2 - chipW / 2;
             sb.Append($"<rect class=\"beck-icon-chip\" x=\"{N(padHalf)}\" y=\"{N(chipY)}\" width=\"{N(chipW)}\" height=\"{N(chipW)}\" rx=\"{N(geo.IconChipRadius)}\"/>");
-            sb.Append(IconSvg(node.Icon!, padHalf + (chipW - iconSize) / 2, chipY + (chipW - iconSize) / 2, iconSize));
+            sb.Append(IconSvg(node.Icon!, padHalf + (chipW - iconSize) / 2, chipY + (chipW - iconSize) / 2, iconSize, ghost ? "var(--beck-accent)" : ChipGlyph(style)));
         }
 
         double titleLine = geo.CardTitleLine, subLine = geo.CardSubLine, gap = geo.TextGap;
@@ -1082,7 +1089,13 @@ internal static class SvgRenderer
           .Append(SvgWriter.Text(Cased(spec, text))).Append("</text>");
     }
 
-    private static string IconSvg(string icon, double x, double y, double size)
+    /// <summary>The glyph colour for an icon sitting on a filled chip: the opt-in
+    /// <c>--beck-icon-fg</c> token when the style declares it (tonal's solid accent chips), else the
+    /// accent (classic — byte-identical). Chip-less icons (ghost nodes) always keep the accent.</summary>
+    private static string ChipGlyph(BeckStyle style) =>
+        style.LightTokens.Has(StyleTokens.IconFg) ? $"var({StyleTokens.IconFg})" : "var(--beck-accent)";
+
+    private static string IconSvg(string icon, double x, double y, double size, string color = "var(--beck-accent)")
     {
         var body = Icons.ResolveIcon(icon);
         if (body is null)
@@ -1091,6 +1104,6 @@ internal static class SvgRenderer
         }
         // Position the resolved <svg ...> and tint it via the accent (currentColor).
         return body.Replace("<svg ",
-            $"<svg class=\"beck-icon\" x=\"{N(x)}\" y=\"{N(y)}\" width=\"{N(size)}\" height=\"{N(size)}\" style=\"color:var(--beck-accent)\" ", StringComparison.Ordinal);
+            $"<svg class=\"beck-icon\" x=\"{N(x)}\" y=\"{N(y)}\" width=\"{N(size)}\" height=\"{N(size)}\" style=\"color:{color}\" ", StringComparison.Ordinal);
     }
 }

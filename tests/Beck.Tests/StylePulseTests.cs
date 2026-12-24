@@ -41,6 +41,9 @@ public sealed class StylePulseTests
         Assert.Equal(PulseEffect.Flicker, TerminalStyle.Instance.Motion.Pulse);
         Assert.Equal(PulseEffect.GlowRing, GlowStyle.Instance.Motion.Pulse);
         Assert.Equal(PulseEffect.Led, CircuitStyle.Instance.Motion.Pulse);
+        Assert.Equal(PulseEffect.Ripple, SoftStyle.Instance.Motion.Pulse);
+        Assert.Equal(PulseEffect.Flash, TonalStyle.Instance.Motion.Pulse);
+        Assert.Equal(PulseEffect.Bloom, HaloStyle.Instance.Motion.Pulse);
     }
 
     // The "no zoom" rule: these styles pin the card in place — the overlay cue carries the whole
@@ -54,6 +57,9 @@ public sealed class StylePulseTests
         Assert.False(GlowStyle.Instance.Motion.LiftEnabled);
         Assert.False(CircuitStyle.Instance.Motion.LiftEnabled);
         Assert.False(BrutalistStyle.Instance.Motion.LiftEnabled);
+        Assert.False(TonalStyle.Instance.Motion.LiftEnabled);
+        Assert.False(HaloStyle.Instance.Motion.LiftEnabled);
+        Assert.True(SoftStyle.Instance.Motion.LiftEnabled);
         Assert.True(BeckStyle.Classic.Motion.LiftEnabled);
         Assert.True(SketchStyle.Instance.Motion.LiftEnabled);
         Assert.True(ExtrudeStyle.Instance.Motion.LiftEnabled);
@@ -142,6 +148,27 @@ public sealed class StylePulseTests
         Assert.Contains("r=\"3\" fill=\"var(--beck-gold)\"", svg);
         Assert.DoesNotContain("transform:scale(1.15)", svg);
         Assert.DoesNotContain("translateY(-2px) scale(1.04)", svg);
+    }
+
+    [Fact]
+    public void Halo_Bloom_SwellsAnOutsideOnlyShadow_WithoutMovingOrRinging()
+    {
+        var svg = Render(HaloStyle.Instance);
+        // The overlay is a filled silhouette run through the outside-only shadow filter…
+        Assert.Contains("fill=\"var(--beck-packet)\" opacity=\"0\" filter=\"url(#beck-bloom-pu15etst)\"", svg);
+        // …whose def knocks the card face back out, so only the halo around it paints.
+        Assert.Contains("<filter id=\"beck-bloom-pu15etst\"", svg);
+        Assert.Contains("<feComposite in=\"shadow\" in2=\"SourceAlpha\" operator=\"out\"/>", svg);
+        // Opacity only — no ring scale, no card lift.
+        Assert.DoesNotContain("transform:scale(", svg);
+        Assert.DoesNotContain("translateY(-2px) scale(1.04)", svg);
+    }
+
+    [Fact]
+    public void Bloom_FilterDef_IsOnlyEmittedWhenAPulseUsesIt()
+    {
+        Assert.DoesNotContain("beck-bloom-", Render(BeckStyle.Classic));
+        Assert.DoesNotContain("beck-bloom-", Render(SoftStyle.Instance));
     }
 
     [Fact]

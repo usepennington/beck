@@ -199,6 +199,9 @@ public static class BeckSchema
         ["sketch"] = "Hand-drawn: wobbly outlines baked deterministically from the content hash.",
         ["extrude"] = "2.5D slabs with static depth faces; active nodes press down toward the base.",
         ["circuit"] = "PCB look: chip pin stubs on nodes and via dots at every edge bend.",
+        ["soft"] = "Borderless cards on a tinted ground: two-layer shadow depth, washed groups, a soft ripple.",
+        ["tonal"] = "Flat accent-tinted cards with no shadows or strokes; solid chips and pills, tint-flash arrivals.",
+        ["halo"] = "Hairline cards on an accent-tinted ambient shadow; capsule packets, shadow-swell arrivals.",
         ["metro"] = "Transit map: thick line edges, white station dots at endpoints and train packets.",
     };
 }

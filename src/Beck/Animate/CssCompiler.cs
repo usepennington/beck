@@ -50,6 +50,7 @@ internal sealed class CssCompiler
     private readonly double _t;
     private readonly string _cyc;
     private bool _needGlow;
+    private bool _needBloom;
 
     public CssCompiler(Schedule schedule, string hash, IReadOnlyList<NodeBox> boxes, StyleMotion motion, StyleStrokes strokes, SeqChoreo? choreo = null, bool scrub = false)
     {
@@ -183,9 +184,10 @@ internal sealed class CssCompiler
             // offset-rotate:auto aligns the local +x axis with the path tangent (CSS default), so the
             // capsule leans into curves like a carriage; every other glyph pins offset-rotate:0deg upright.
             // Half-height = p.Size; the capsule runs 3.4×size long with fully-rounded (stadium) ends.
-            else if (p.Shape == PacketShape.Train)
+            // Capsule (halo) is the same path-oriented stadium, just shorter: 2.25× as long as tall.
+            else if (p.Shape is PacketShape.Train or PacketShape.Capsule)
             {
-                double len = p.Size * 3.4, ht = p.Size * 2;
+                double ht = p.Size * 2, len = p.Shape == PacketShape.Train ? p.Size * 3.4 : ht * 2.25;
                 sb.Append($"<rect class=\"beck-packet bp{i}-{_h}\" x=\"{Nm(-len / 2)}\" y=\"{Nm(-ht / 2)}\" width=\"{Nm(len)}\" height=\"{Nm(ht)}\" rx=\"{Nm(ht / 2)}\" {fillStroke}{glow} opacity=\"0\" ")
                   .Append($"style=\"offset-path:path('{p.D}');offset-rotate:auto\"/>");
             }
@@ -249,6 +251,13 @@ internal sealed class CssCompiler
                 // baked geometry, only opacity animates.
                 sb.Append($"<circle {cls} cx=\"{Nm(b.X + b.W - 9)}\" cy=\"{Nm(b.Y + 9)}\" r=\"3\" fill=\"{col}\" opacity=\"0\"/>");
                 break;
+            case PulseEffect.Bloom:
+                // A filled copy of the card silhouette run through the outside-only shadow filter
+                // (Defs): only the blurred, dropped halo AROUND the card paints — the face is knocked
+                // out — so the swell reads as light under the card (halo).
+                _needBloom = true;
+                sb.Append($"<rect {cls} x=\"{Nm(b.X)}\" y=\"{Nm(b.Y)}\" width=\"{Nm(b.W)}\" height=\"{Nm(b.H)}\" rx=\"{Nm(b.Rx)}\" fill=\"{col}\" opacity=\"0\" filter=\"url(#beck-bloom-{_h})\"/>");
+                break;
             default: // Ripple — classic, byte-identical.
                 sb.Append($"<rect {cls} x=\"{Nm(b.X)}\" y=\"{Nm(b.Y)}\" width=\"{Nm(b.W)}\" height=\"{Nm(b.H)}\" rx=\"{Nm(b.Rx)}\" fill=\"none\" stroke=\"{col}\" stroke-width=\"{Nm(_motion.OverlayStroke)}\" opacity=\"0\" {boxScale}/>");
                 break;
@@ -311,11 +320,20 @@ internal sealed class CssCompiler
     }
 
     /// <summary>The glow filter def (only if a packet needs it — call after Markup()).</summary>
-    public string Defs() => _needGlow
+    public string Defs() => (_needGlow
         ? $"<filter id=\"beck-glow-{_h}\" x=\"-200%\" y=\"-200%\" width=\"500%\" height=\"500%\">"
           + $"<feGaussianBlur in=\"SourceGraphic\" stdDeviation=\"{Nm(_motion.PacketGlowBlur)}\" result=\"blur\"/>"
           + "<feMerge><feMergeNode in=\"blur\"/><feMergeNode in=\"SourceGraphic\"/></feMerge></filter>"
-        : "";
+        : "")
+        // Bloom's outside-only shadow: blur the silhouette, drop it, then composite it OUT of the
+        // source alpha so nothing paints over the card face. The filter region is generous vertically
+        // so a short pill still has room for the halo.
+        + (_needBloom
+        ? $"<filter id=\"beck-bloom-{_h}\" x=\"-40%\" y=\"-150%\" width=\"180%\" height=\"400%\">"
+          + $"<feGaussianBlur in=\"SourceGraphic\" stdDeviation=\"{Nm(10 * _motion.EffectAmplitude)}\"/>"
+          + "<feOffset dy=\"8\" result=\"shadow\"/>"
+          + "<feComposite in=\"shadow\" in2=\"SourceAlpha\" operator=\"out\"/></filter>"
+        : "");
 
     /// <summary>The animation CSS (wrapped in a reduced-motion guard by the caller).</summary>
     public string Css()
@@ -836,6 +854,7 @@ internal sealed class CssCompiler
             case PulseEffect.Flicker: FlickerCss(sb, j, start); break;
             case PulseEffect.GlowRing: ScaleRingCss(sb, j, start, 0.6, 1.3); break;
             case PulseEffect.Led: LedCss(sb, j, start); break;
+            case PulseEffect.Bloom: BloomCss(sb, j, start); break;
             default: RippleCss(sb, j, start); break;
         }
     }
@@ -947,6 +966,26 @@ internal sealed class CssCompiler
         }
 
         sb.Append($"{P(s)}%{{opacity:{Nm(_motion.EffectAmplitude)};animation-timing-function:{_power2OutCss};}}");
+        sb.Append($"{P(end)}%{{opacity:0;}}");
+        sb.Append("100%{opacity:0;}}");
+    }
+
+    // Halo's shadow swell: the under-card bloom eases up, then settles away over the rest of the
+    // pulse window — slower in and out than a ring, since it reads as light. Opacity only: scaling
+    // the element would scale its knocked-out face too and open a gap between card and halo.
+    private void BloomCss(StringBuilder sb, int j, double start)
+    {
+        double s = Pct(start), peak = Pct(start + 0.22 * _motion.PulseDur), end = Pct(start + _motion.PulseDur), e = 0.01;
+        sb.Append($".b-{_h} .brip{j}-{_h}{{animation:krip{j}-{_h} {_cyc};}}");
+        sb.Append($"@keyframes krip{j}-{_h}{{");
+        sb.Append("0%{opacity:0;}");
+        if (s > e)
+        {
+            sb.Append($"{P(s - e)}%{{opacity:0;}}");
+        }
+
+        sb.Append($"{P(s)}%{{opacity:0;animation-timing-function:{_power2OutCss};}}");
+        sb.Append($"{P(peak)}%{{opacity:{Nm(0.7 * _motion.EffectAmplitude)};animation-timing-function:{_power2OutCss};}}");
         sb.Append($"{P(end)}%{{opacity:0;}}");
         sb.Append("100%{opacity:0;}}");
     }

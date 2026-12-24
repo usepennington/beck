@@ -43,8 +43,8 @@ combine (`beck:symbol,static` works):
 
 ## Pick a style
 
-Beck ships [nine built-in styles](/docs/guides/styles) — `classic`, `minimal`, `terminal`,
-`blueprint`, `glow`, `brutalist`, `sketch`, `extrude`, and `circuit`. There are three places to set
+Beck ships [twelve built-in styles](/docs/guides/styles) — `classic`, `minimal`, `terminal`,
+`blueprint`, `glow`, `brutalist`, `sketch`, `extrude`, `circuit`, `soft`, `tonal`, and `halo`. There are three places to set
 one, from narrowest to widest scope:
 
 **Per document**, in the YAML itself:

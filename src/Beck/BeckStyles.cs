@@ -42,8 +42,18 @@ public static class BeckStyles
     /// <summary>The <c>circuit</c> built-in style (<see cref="Styles.CircuitStyle"/>).</summary>
     public static BeckStyle Circuit => CircuitStyle.Instance;
 
+    /// <summary>The <c>soft</c> built-in style (<see cref="Styles.SoftStyle"/>).</summary>
+    public static BeckStyle Soft => SoftStyle.Instance;
+
+    /// <summary>The <c>tonal</c> built-in style (<see cref="Styles.TonalStyle"/>).</summary>
+    public static BeckStyle Tonal => TonalStyle.Instance;
+
+    /// <summary>The <c>halo</c> built-in style (<see cref="Styles.HaloStyle"/>).</summary>
+    public static BeckStyle Halo => HaloStyle.Instance;
+
     /// <summary>All built-in styles, in declaration order.</summary>
     public static IReadOnlyList<BeckStyle> All { get; } = [Classic, Minimal, Terminal, Blueprint, Glow, Brutalist, Sketch, Extrude, Circuit,
+        Soft, Tonal, Halo,
     ];
 
     /// <summary>Built-in styles keyed by <see cref="BeckStyle.Name"/> (ordinal, case-sensitive).</summary>

@@ -1,12 +1,12 @@
 ---
 title: Pick a built-in style
-description: The nine built-in styles — classic, minimal, terminal, blueprint, glow, brutalist, sketch, extrude, and circuit — each shown across an architecture, a sequence, and a class diagram.
+description: The twelve built-in styles — classic, minimal, terminal, blueprint, glow, brutalist, sketch, extrude, circuit, soft, tonal, and halo — each shown across an architecture, a sequence, and a class diagram.
 order: 35
 sectionLabel: Cross-cutting
 uid: docs.guide.styles
 ---
 
-A **style** is a complete visual identity for a diagram — its shapes, strokes, typography, colour bias, and motion character — chosen with a single token. Beck ships nine: `classic` (the default, unchanged when you set nothing) plus eight designed looks. Set one per diagram with `meta.style`, or site-wide from C# with `SvgRenderOptions.Style` (a diagram's own `meta.style` opts back out). A style only ever redefines the *defaults* of the `--beck-*` tokens, so a themed diagram still adopts your host palette and still flips with light and dark — the [theme guide](/docs/guides/theme) covers that axis, which every style honours. To build your own by deriving from a built-in with a `with` expression, see [Author a custom style](/docs/guides/custom-styles).
+A **style** is a complete visual identity for a diagram — its shapes, strokes, typography, colour bias, and motion character — chosen with a single token. Beck ships twelve: `classic` (the default, unchanged when you set nothing) plus eleven designed looks. Set one per diagram with `meta.style`, or site-wide from C# with `SvgRenderOptions.Style` (a diagram's own `meta.style` opts back out). A style only ever redefines the *defaults* of the `--beck-*` tokens, so a themed diagram still adopts your host palette and still flips with light and dark — the [theme guide](/docs/guides/theme) covers that axis, which every style honours. To build your own by deriving from a built-in with a `with` expression, see [Author a custom style](/docs/guides/custom-styles).
 
 ## The three diagrams
 
@@ -79,6 +79,24 @@ Nodes as 2.5D slabs with static depth faces. The depth never floats or bobs; a h
 Nodes as chips with pin stubs, right-angle traces with a via dot at every bend, and pulse packets riding the traces — an amber LED on the chip blinks when a signal lands. The vias are emitted by the SVG layer at the router's existing bend points — the routing itself is untouched. A natural fit for hardware and data-path diagrams.
 
 <div class="beck-lazy"><a href="/fragments/styles/circuit.html">View the circuit gallery</a></div>
+
+## soft
+
+Borderless cards on a tinted ground. Depth comes from a two-layer shadow instead of a stroke, groups are a quiet strokeless wash with their label set inside, async edges are dotted, and an arrival ripples a soft ring off the card. It is the one style that paints its own ground — borderless white cards need something to sit on — so it carries a rounded panel wherever you place it. External and ghost nodes keep their dashed outline. A calm, product-UI look for overview diagrams.
+
+<div class="beck-lazy"><a href="/fragments/styles/soft.html">View the soft gallery</a></div>
+
+## tonal
+
+Flat cards filled with a mix of each node's own accent into the surface. No shadows and no card strokes — hierarchy is tone alone. Icon chips and status pills are solid, with the glyph and text inverted on top; edges are accent-tinted; groups are a plain solid outline; and an arriving packet flashes the card a step deeper. In dark the same mix goes into a dark surface, so cards read as deep tinted panels. Use it when accents carry meaning and you want every card to wear its colour.
+
+<div class="beck-lazy"><a href="/fragments/styles/tonal.html">View the tonal gallery</a></div>
+
+## halo
+
+Hairline cards floating on an accent-tinted ambient shadow — on a dark page, where the accent is lighter than the ground, the shadow reads as a glow under each card. Packets are small capsules that turn with the path, status pills are outlined rather than filled, icon chips are circles, and groups are a filled hairline panel. An arrival swells the shadow under the card instead of drawing a ring; impact and working rings are off.
+
+<div class="beck-lazy"><a href="/fragments/styles/halo.html">View the halo gallery</a></div>
 
 ---
 

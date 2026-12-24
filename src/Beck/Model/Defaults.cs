@@ -80,6 +80,8 @@ internal static class Defaults
             [PacketShape.Square] = 12,
             // Train's "size" is the capsule's half-height; the capsule elongates along the path from it.
             [PacketShape.Train] = 6,
+            // Capsule's "size" is likewise its half-height (halo's 18×8 packet).
+            [PacketShape.Capsule] = 4,
         };
 
     /// <summary>Per-edge-kind packet motion: radius, speed, glow, and ease token.</summary>

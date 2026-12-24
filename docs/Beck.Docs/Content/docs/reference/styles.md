@@ -49,7 +49,7 @@ Because built-ins are consulted first, a custom style cannot shadow a built-in n
 
 ## Built-in styles
 
-`BeckStyles.All` lists all nine in declaration order; `BeckStyles.ByName` keys them by
+`BeckStyles.All` lists all twelve in declaration order; `BeckStyles.ByName` keys them by
 `BeckStyle.Name`. `classic` is the default and is byte-identical when no style is set.
 
 | name | artwork | identity |
@@ -63,6 +63,9 @@ Because built-ins are consulted first, a custom style cannot shadow a built-in n
 | `sketch` | `Sketch` | Hand-drawn — Shantell Sans, deterministically wobbled outlines. |
 | `extrude` | `Extruded` | 2.5D slabs with static depth faces; highlight presses the node down toward its face. |
 | `circuit` | `Circuit` | Chip nodes with pin stubs and a via dot at every route bend. |
+| `soft` | `Plain` | Borderless cards on a painted, tinted ground — two-layer shadow depth, washed groups, dotted async edges. |
+| `tonal` | `Plain` | Flat cards filled with their own accent tint; no shadows or card strokes; solid chips and pills. |
+| `halo` | `Plain` | Hairline cards on an accent-tinted ambient shadow; capsule packets, outlined pills, shadow-swell arrivals. |
 
 ## The `BeckStyle` record
 
@@ -91,6 +94,16 @@ fallback. See [colours and theme tokens](/docs/reference/yaml#colours-and-theme-
 token list. The dark block need only contain the entries that differ from the light block, which is
 always emitted first.
 
+Three tokens are **opt-in**: the shape rules consult them only when the style's *light* table
+declares them (`LightTokens.Has(name)`), so a style that does not — classic included — renders
+exactly as before. The names are constants on `StyleTokens`.
+
+| token | constant | effect when declared |
+|---|---|---|
+| `--beck-group-fill` | `StyleTokens.GroupFill` | Group boxes fill with it instead of `none` (soft's wash, halo's panel). |
+| `--beck-icon-fg` | `StyleTokens.IconFg` | Glyph colour on an icon chip, instead of the accent — for solid accent chips (tonal). Chip-less ghost icons keep the accent. |
+| `--beck-status-fg` | `StyleTokens.StatusFg` | Status-pill text colour, instead of the pill's own colour — for solid pills (tonal). |
+
 ### StyleTypography
 
 | member | type | default | description |
@@ -112,6 +125,13 @@ the decoration widens the card without desyncing the `textLength` guard.
 Fixed `color-mix(in srgb, …)` percentages, all whole numbers. Members: `GroupBorder`, `NodeStroke`,
 `IconChip`, `StatusPill`, `ClassHead`, `ClassHeadBorder`, `ActivationGlow`, `ChipStroke`, `MsgText`,
 `BandFill`, `BandStroke`, `BandLabel`, `NarrationFill`, `NarrationBorder` — each `required int`.
+
+Two more are optional and default to `0` (off):
+
+| member | description |
+|---|---|
+| `NodeFill` | Accent tint mixed into the node surface *at the node*, so each card tints toward its own accent (tonal). A root-level `--beck-node-bg` mix cannot do this — it resolves once, against the diagram accent. |
+| `StatusPillStroke` | Hairline outline tint around a status pill. Pair with `StatusPill = 0` for an unfilled, outlined pill (halo). |
 
 ### StyleStrokes
 
@@ -136,7 +156,7 @@ Fixed `color-mix(in srgb, …)` percentages, all whole numbers. Members: `GroupB
 | `PacketRingMin` / `PacketRingFactor` | `double` | — | Ring-packet minimum stroke and size fraction. |
 | `GlowEnabled` | `bool` | — | Whether a packet's `glow: true` applies the bloom filter. |
 | `PacketGlowBlur` | `double` | `3.0` | `stdDeviation` of the packet-bloom blur. |
-| `RingsEnabled` | `bool` | `true` | Hard gate on the impact/working ring overlays (minimal sets `false`). |
+| `RingsEnabled` | `bool` | `true` | Hard gate on the impact/working ring overlays (minimal and halo set `false`). |
 | `EffectAmplitude` | `double` | — | Uniform multiplier on effect peak opacity/stroke. `1.0` = classic peaks. |
 | `PacketGlyph` | `PacketGlyph?` | `null` | Style default packet glyph, under the author's explicit `packet.shape`. |
 | `TrailSteps` | `int?` | `null` | `steps(n)` timing on the trail reveal (terminal's hard-step trails). |
@@ -145,7 +165,7 @@ Fixed `color-mix(in srgb, …)` percentages, all whole numbers. Members: `GroupB
 | `PressDown` | `bool` | `false` | Active-effect transform presses down toward the depth faces (extrude). |
 | `Pulse` | `PulseEffect` | `Ripple` | The node-pulse arrival character — see [PulseEffect](#pulseeffect). |
 | `PulseColor` | `string?` | `null` | Colour override for the pulse overlay, as a `var(--beck-*)` token (circuit's `--beck-gold` LED). `null` keeps the arriving packet's colour. |
-| `LiftEnabled` | `bool` | `true` | Whether pulse/highlight run the card transform (classic's lift / extrude's press). `false` (minimal, terminal, glow, brutalist, circuit) pins the card — the overlay cue alone carries the arrival, no zoom. The fail shake is unaffected. |
+| `LiftEnabled` | `bool` | `true` | Whether pulse/highlight run the card transform (classic's lift / extrude's press). `false` (minimal, terminal, glow, brutalist, circuit, tonal, halo) pins the card — the overlay cue alone carries the arrival, no zoom. The fail shake is unaffected. |
 
 ### StyleGeometry
 
@@ -155,6 +175,12 @@ Fixed `color-mix(in srgb, …)` percentages, all whole numbers. Members: `GroupB
   `GroupLabelBgRadius`, `NarrationRadius`, `BandRadius`.
 - **Stroke widths** — `NodeStroke`, `EdgeStroke`, `GroupStroke`, `BandBoxStroke`, `LifelineStroke`,
   `EndNodeStroke`, `HairlineStroke`, `MessageStroke`, `EdgeLabelHalo` (a CSS length string).
+  `OutlineStroke` (default `0`) gives the dashed-outline variants — external and ghost nodes — their
+  own stroke width, and a fixed half-accent stroke colour, when `NodeStroke` is `0` or too faint to
+  carry a dash (soft, tonal, halo).
+- **Group label** — `GroupLabelInset` (default `0`). Non-zero draws the group label inside the box,
+  that many px in from the left and top edges, with no backing pill — for filled or washed groups,
+  where a pill cut into the top border reads as a notch. Keep it within the 28px group top padding.
 - **Shadows** — `NodeShadow`, `NodeShadowDark`, `NarrationShadow` (CSS `filter` values; use `none`
   to turn one off).
 - **Insets** (derived, read-only) — `NodeBorderInset` = `NodeStroke / 2`; `MeasureBorder` =
@@ -168,7 +194,7 @@ Fixed `color-mix(in srgb, …)` percentages, all whole numbers. Members: `GroupB
   | member | default | artwork | meaning |
   |---|---|---|---|
   | `NarrationBulletGap` | `9.6` | any | Gap between the caption bullet and its text. |
-  | `SurfaceBackground` | `""` | any | Extra root-`<svg>` CSS (blueprint's grid `background-image`). |
+  | `SurfaceBackground` | `""` | any | Extra root-`<svg>` CSS (blueprint's grid `background-image`, soft's painted ground). |
   | `ShadowOffset` | `0` | `Brutalist` | Down-right offset of the hard shadow rect. |
   | `DepthOffset` | `0` | `Extruded` | Down-right offset of the two depth faces. |
   | `PinLength` / `PinThickness` / `PinPitch` / `ViaRadius` | `0` / `2.4` / `24` / `2.6` | `Circuit` | Chip-pin geometry and via-dot radius. |
@@ -195,7 +221,8 @@ style composes existing artwork rather than injecting markup. Every non-`Plain` 
 ### PacketGlyph
 
 `enum PacketGlyph` — the style-default packet glyph (`StyleMotion.PacketGlyph`), distinct from the
-per-packet author-facing `PacketShape`: `Dot`, `Ring`, `Square`, `Train`.
+per-packet author-facing `PacketShape`: `Dot`, `Ring`, `Square`, `Train`, `Capsule` (halo's compact
+path-oriented stadium, about 2.25× as long as it is tall).
 
 ### PulseEffect
 
@@ -206,14 +233,15 @@ deterministic, shared-cycle, and inside the reduced-motion guard.
 
 | value | style | arrival reads as |
 |---|---|---|
-| `Ripple` | classic | A soft border ripple expands off the card and fades. |
+| `Ripple` | classic, soft | A soft border ripple expands off the card and fades. |
 | `SurveyRing` | blueprint | An offset rectangular ring scales linearly outward — a surveyor's ping. |
 | `MarkerPop` | sketch | No overlay: the card itself jolts a beat larger (`scale(1.08)`). |
-| `Flash` | minimal, extrude | The card face tints in the pulse colour and eases away. |
+| `Flash` | minimal, extrude, tonal | The card face tints in the pulse colour and eases away. |
 | `Slam` | brutalist | The outline snaps thick for two frames and snaps back — hard cuts. |
 | `Flicker` | terminal | The face invert-flickers twice, CRT-style. |
 | `GlowRing` | glow | The expanding ring, carried on a drop-shadow bloom halo. |
 | `Led` | circuit | A small dot in the card's top-right corner blinks once. |
+| `Bloom` | halo | No ring: a soft shadow in the pulse colour swells out from under the card and eases away. The face is never tinted. |
 
 ## MetricsFont
 
