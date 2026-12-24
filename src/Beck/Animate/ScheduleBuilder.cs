@@ -426,6 +426,7 @@ internal static class ScheduleBuilder
         PacketGlyph.Ring => PacketShape.Ring,
         PacketGlyph.Square => PacketShape.Square,
         PacketGlyph.Train => PacketShape.Train,
+        PacketGlyph.Capsule => PacketShape.Capsule,
         _ => null,
     };
 

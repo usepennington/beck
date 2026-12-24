@@ -88,7 +88,9 @@ internal static class Stylesheet
             ? $"url(#beck-node-grad-{h})"
             : $"color-mix(in srgb, var(--beck-accent) {P(mix.NodeStroke)}%, var(--beck-node-border))";
         sb.Append($"{scope} .beck-node{{")
-          .Append("fill:var(--beck-node-bg);")
+          .Append(mix.NodeFill > 0
+              ? $"fill:color-mix(in srgb, var(--beck-accent) {P(mix.NodeFill)}%, var(--beck-node-bg));"
+              : "fill:var(--beck-node-bg);")
           .Append($"stroke:{nodeStroke};")
           .Append($"stroke-width:{Sw(geo.NodeStroke)};")
           .Append($"filter:{geo.NodeShadow};")
@@ -100,9 +102,16 @@ internal static class Stylesheet
             sb.Append($":root:not({hooks.Light}) {scope} .beck-node{{filter:{geo.NodeShadowDark};}}");
             sb.Append('}');
         }
-        sb.Append($"{scope} .beck-node--external{{stroke-dasharray:{strokes.NodeDash};}}");
+        // OutlineStroke: a borderless style (NodeStroke 0) still draws the dashed outline that IS the
+        // external/ghost variant's identity. 0 (classic) appends nothing → byte-identical.
+        // The outline then takes a fixed half-accent mix, so it stays legible whatever the style's own
+        // card-border tint is (halo's is a near-invisible hairline).
+        var outline = geo.OutlineStroke > 0
+            ? $"stroke:color-mix(in srgb, var(--beck-accent) 50%, var(--beck-node-border));stroke-width:{Sw(geo.OutlineStroke)};"
+            : "";
+        sb.Append($"{scope} .beck-node--external{{stroke-dasharray:{strokes.NodeDash};{outline}}}");
         sb.Append($"{scope} .beck-node--subtle{{opacity:.72;}}");
-        sb.Append($"{scope} .beck-node--ghost{{fill:transparent;stroke-dasharray:{strokes.NodeDash};filter:none;}}");
+        sb.Append($"{scope} .beck-node--ghost{{fill:transparent;stroke-dasharray:{strokes.NodeDash};filter:none;{outline}}}");
 
         // icon chip
         sb.Append($"{scope} .beck-icon-chip{{fill:color-mix(in srgb, var(--beck-accent) {P(mix.IconChip)}%, var(--beck-icon-bg));}}");
@@ -115,8 +124,14 @@ internal static class Stylesheet
         sb.Append($"{scope} .beck-status-inline{{fill:var(--beck-accent);}}");
 
         // status pill
-        sb.Append($"{scope} .beck-status-bg{{fill:color-mix(in srgb, var(--beck-accent) {P(mix.StatusPill)}%, transparent);}}");
-        sb.Append($"{scope} .beck-status-text{{fill:var(--beck-accent);}}");
+        // StatusPillStroke (halo's outlined pills) and the opt-in --beck-status-fg text token (tonal's
+        // solid pills) both append/swap nothing for classic → byte-identical.
+        var pillStroke = mix.StatusPillStroke > 0
+            ? $"stroke:color-mix(in srgb, var(--beck-accent) {P(mix.StatusPillStroke)}%, transparent);stroke-width:{Sw(geo.HairlineStroke)};"
+            : "";
+        var statusFg = style.LightTokens.Has(StyleTokens.StatusFg) ? $"var({StyleTokens.StatusFg})" : "var(--beck-accent)";
+        sb.Append($"{scope} .beck-status-bg{{fill:color-mix(in srgb, var(--beck-accent) {P(mix.StatusPill)}%, transparent);{pillStroke}}}");
+        sb.Append($"{scope} .beck-status-text{{fill:{statusFg};}}");
 
         // mindmap leaf pill (design handoff): accent-tinted fill + hairline accent border, no shadow.
         // Defined after .beck-node so the equal-specificity overrides win. .beck-mm-planned is the faint
@@ -129,7 +144,9 @@ internal static class Stylesheet
         }
 
         // group
-        sb.Append($"{scope} .beck-group{{fill:none;stroke:var(--beck-group-border);stroke-width:{Sw(geo.GroupStroke)};stroke-dasharray:{strokes.GroupDash};}}");
+        // Opt-in --beck-group-fill (soft's wash, halo's panel); undeclared (classic) keeps fill:none.
+        var groupFill = style.LightTokens.Has(StyleTokens.GroupFill) ? $"var({StyleTokens.GroupFill})" : "none";
+        sb.Append($"{scope} .beck-group{{fill:{groupFill};stroke:var(--beck-group-border);stroke-width:{Sw(geo.GroupStroke)};stroke-dasharray:{strokes.GroupDash};}}");
         sb.Append($"{scope} .beck-group-label-bg{{fill:var(--beck-surface);}}");
         // Group labels are already uppercased at the render site; a style can additionally make them
         // mono (blueprint). Classic's GroupLabel role is sans → nothing appended → byte-identical.

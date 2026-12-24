@@ -57,6 +57,9 @@ public sealed class ClassicSvgGoldenTests
         ("sketch",    "sk3tchg0", SketchStyle.Instance),
         ("extrude",   "extrud30", ExtrudeStyle.Instance),
         ("circuit",   "c1rcu1t0", CircuitStyle.Instance),
+        ("soft",      "s0fts0ft", SoftStyle.Instance),
+        ("tonal",     "t0na1t0n", TonalStyle.Instance),
+        ("halo",      "ha10ha10", HaloStyle.Instance),
     ];
 
     [Theory]

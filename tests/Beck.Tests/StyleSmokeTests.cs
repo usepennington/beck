@@ -28,6 +28,9 @@ public sealed class StyleSmokeTests
         [SketchStyle.Instance],
         [ExtrudeStyle.Instance],
         [CircuitStyle.Instance],
+        [SoftStyle.Instance],
+        [TonalStyle.Instance],
+        [HaloStyle.Instance],
     ];
 
     public static IEnumerable<object[]> StyledDiagrams() =>

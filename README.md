@@ -175,7 +175,7 @@ variables. There is no per-theme rendering and no hardcoded colors.
 ## Styles
 
 A **style** is a complete visual identity — shapes, strokes, typography, colour bias, and motion
-character — chosen with a single token. Beck ships nine. A style only ever redefines the *defaults*
+character — chosen with a single token. Beck ships twelve. A style only ever redefines the *defaults*
 of the `--beck-*` tokens, so a themed diagram still adopts your host palette and still flips with
 light and dark; the theme axis above is orthogonal and works on top of every style.
 
@@ -190,6 +190,9 @@ light and dark; the theme axis above is orthogonal and works on top of every sty
 | `sketch` | hand-drawn — Shantell Sans, deterministically wobbled outlines |
 | `extrude` | 2.5D slabs with static depth faces; highlight presses the node down toward its face |
 | `circuit` | chip nodes with pin stubs and a via dot at every route bend |
+| `soft` | borderless cards on a tinted ground — two-layer shadow depth, washed groups |
+| `tonal` | flat cards filled with their own accent tint; no shadows or strokes; solid chips and pills |
+| `halo` | hairline cards on an accent-tinted ambient shadow; capsule packets, shadow-swell arrivals |
 
 Set one per document in YAML, or site-wide from C#:
 
