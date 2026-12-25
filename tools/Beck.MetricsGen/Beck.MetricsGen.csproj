@@ -3,13 +3,13 @@
   <!--
     Dev-time code generator for the embedded font-metrics tables in
     Beck/Text/*MetricsData.g.cs. NOT part of the NuGet pack and deliberately
-    NOT listed in Beck.slnx (that solution carries only the shipping engine, its Skia
-    plug-in, the sample, the tests, and the docs site). Build/run it on demand via
+    NOT listed in Beck.slnx (that solution carries only the shipping engine,
+    the sample, the tests, and the docs site). Build/run it on demand via
     the run command in README.md in this folder.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
@@ -19,10 +19,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Shares the exact shaping stack (SkiaSharp + HarfBuzzSharp, same versions) the
-         shipping Beck.Skia measurer uses, so generated advances match what a host that
-         supplies these fonts to SkiaTextMeasurer would measure at runtime. -->
-    <ProjectReference Include="..\..\src\Beck.Skia\Beck.Skia.csproj" />
+    <!-- Measures with the engine's own managed OpenType shaper (Beck.Text.OpenType, internal —
+         visible here via InternalsVisibleTo), the same code OpenTypeTextMeasurer runs, so generated
+         advances match what a host supplying these fonts would measure at runtime. -->
+    <ProjectReference Include="..\..\src\Beck\Beck.csproj" />
   </ItemGroup>
 
 </Project>

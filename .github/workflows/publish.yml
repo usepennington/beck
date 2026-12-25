@@ -1,4 +1,4 @@
-# Publishes the Beck NuGet packages (Beck + Beck.Skia) on a pushed `v*` tag (e.g. v0.1.0).
+# Publishes the Beck NuGet package on a pushed `v*` tag (e.g. v0.1.0).
 #
 # Versioning is tag-driven: MinVer derives the package version from the tag, so the tag IS the
 # release version (fetch-depth: 0 gives it the full history + tags it needs). The engine is pure
@@ -18,35 +18,31 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0          # MinVer needs full history + tags to derive the version
 
-      # 10.0.x SDK (pinned by global.json) drives the build; the packages target net8.0, so
-      # install both. NOTE: keep these as bare versions — inline comments inside the block scalar
+      # 11.0.x SDK (pinned by global.json) drives the build; the 10.0.x runtime runs the tests.
+      # (The packages target net8.0, which needs only the targeting pack NuGet restores.) NOTE: keep these as bare versions — inline comments inside the block scalar
       # are parsed as part of the version string and break setup-dotnet.
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
-            8.0.x
             10.0.x
+            11.0.x
 
       - name: Build
-        run: |
-          dotnet build src/Beck/Beck.csproj -c Release
-          dotnet build src/Beck.Skia/Beck.Skia.csproj -c Release
+        run: dotnet build src/Beck/Beck.csproj -c Release
 
       - name: Test
-        run: dotnet test tests/Beck.Tests/Beck.Tests.csproj -c Release
+        run: dotnet test --project tests/Beck.Tests/Beck.Tests.csproj -c Release
 
       # No --no-build: MinVer sets the package version through a build-time target, and
       # `dotnet pack --no-build` would skip it (falling back to the default). Pack runs an
       # incremental build so the tag-derived version is applied.
       - name: Pack
-        run: |
-          dotnet pack src/Beck/Beck.csproj -c Release -o ${{ github.workspace }}/nupkg
-          dotnet pack src/Beck.Skia/Beck.Skia.csproj -c Release -o ${{ github.workspace }}/nupkg
+        run: dotnet pack src/Beck/Beck.csproj -c Release -o ${{ github.workspace }}/nupkg
 
       - name: NuGet login (trusted publishing -> short-lived API key)
         uses: NuGet/login@v1

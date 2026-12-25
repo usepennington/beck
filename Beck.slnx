@@ -1,7 +1,6 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Beck/Beck.csproj" />
-    <Project Path="src/Beck.Skia/Beck.Skia.csproj" />
     <Project Path="src/Beck.Sample/Beck.Sample.csproj" />
   </Folder>
   <Folder Name="/tests/">

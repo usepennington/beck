@@ -17,9 +17,9 @@ topics:
     children:
       - title: Beck
         items: [engine, authoring]
-      - title: Beck.Skia
+      - title: Text measurement
         children:
-          - title: HarfBuzz shaping
+          - title: OpenType shaping
           - title: Font metrics
   - title: Theming
     accent: danger

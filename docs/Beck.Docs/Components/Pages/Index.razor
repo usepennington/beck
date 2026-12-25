@@ -87,7 +87,7 @@
                 </tr>
                 <tr>
                     <th scope="row" class="align-top font-semibold text-base-900 dark:text-base-50 px-6 py-4 whitespace-nowrap max-[640px]:whitespace-normal">One dependency</th>
-                    <td class="px-6 py-4 text-base-600 dark:text-base-400">The <span class="font-mono text-[13px]">Beck</span> package depends only on YamlDotNet. Text measurement uses embedded font metrics; add <span class="font-mono text-[13px]">Beck.Skia</span> if you want exact SkiaSharp measurement with your own fonts.</td>
+                    <td class="px-6 py-4 text-base-600 dark:text-base-400">The <span class="font-mono text-[13px]">Beck</span> package depends only on YamlDotNet. Text measurement uses embedded font metrics, or the built-in managed <span class="font-mono text-[13px]">OpenTypeTextMeasurer</span> for exact sizing against your own font files &mdash; no native binaries either way.</td>
                 </tr>
             </tbody>
         </table>

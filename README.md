@@ -105,11 +105,10 @@ type: class                    # classes: + relations: (inherits/implements/comp
 
 ## Usage
 
-Beck ships as two NuGet packages:
+Beck ships as one NuGet package — fully managed, no native dependencies:
 
 ```bash
 dotnet add package Beck        # the engine + the authoring API
-dotnet add package Beck.Skia   # optional: exact text measurement with your own font files
 ```
 
 **Render YAML to SVG.** `BeckSvg.Render(yaml)` returns the `<svg>` string; write it into any HTML
@@ -147,20 +146,20 @@ string svg = BeckSvg.Render(yaml);
 ```
 
 **Measure with your real fonts.** The built-in measurer carries embedded Inter + IBM Plex Mono
-metrics, so it works with zero configuration. For pixel-exact card sizing in your own font, add
-`Beck.Skia` and point a `SkiaTextMeasurer` at the same font files your CSS serves:
+metrics, so it works with zero configuration. For pixel-exact card sizing in your own font, point
+the built-in `OpenTypeTextMeasurer` — a managed OpenType shaper (kerning, ligatures) — at the same
+font files your CSS serves:
 
 ```csharp
-using Beck.Rendering;
-using Beck.Skia;
-using Beck.Rendering.Text;
+using Beck;
+using Beck.Text;
 
 var font = new BeckFontSpec
 {
     Family = "IBM Plex Sans",
     Files = new Dictionary<int, string> { [400] = "fonts/IBMPlexSans-Regular.ttf", /* … */ },
 };
-using var measurer = new SkiaTextMeasurer(font);
+var measurer = new OpenTypeTextMeasurer(font);
 string svg = BeckSvg.Render(yaml, new SvgRenderOptions { Measurer = measurer, Font = font });
 ```
 
@@ -219,7 +218,7 @@ how-to](https://usepennington.github.io/beck/docs/guides/custom-styles).
 
 ```
 YAML → parse (YamlDotNet) → validate(+defaults, per diagram type) → model
-     → measure (ITextMeasurer: embedded Inter metrics, or Skia+HarfBuzz shaping)
+     → measure (ITextMeasurer: embedded Inter metrics, or managed OpenType shaping)
      → layout  (per type: Sugiyama-lite layered engine, or the fixed sequence grid)
      → route   (orthogonal step-round edges with obstacle avoidance / sequence rows)
      → svg     (node shapes, group boxes, markers, labels, theming <style>)
@@ -239,11 +238,10 @@ eases are sampled analytically into CSS `linear()` timing functions. `prefers-re
 
 ## Repository layout
 
-- `src/Beck` — the engine + authoring API (`BeckSvg.Render`, `DiagramBuilder` family). Only
-  dependency: YamlDotNet.
-- `src/Beck.Skia` — optional exact text measurement (SkiaSharp + HarfBuzzSharp shaping).
+- `src/Beck` — the engine + authoring API (`BeckSvg.Render`, `DiagramBuilder` family), including the
+  managed OpenType text measurer (`Text/OpenType`). Only dependency: YamlDotNet.
 - `src/Beck.Sample` — console sample emitting authored YAML.
-- `tests/Beck.Tests` — xunit suite: model/layout/route golden parity tests, card-sizing gates,
+- `tests/Beck.Tests` — xunit v3 suite: model/layout/route golden parity tests, card-sizing gates,
   render smoke tests.
 - `docs/Beck.Docs` — the Pennington docs site; every content diagram renders at build time, and
   the interactive playground runs the same engine compiled to WebAssembly (`docs/Beck.Docs.Client`).

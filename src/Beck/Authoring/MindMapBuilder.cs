@@ -20,7 +20,7 @@ namespace Beck.Authoring;
 ///         .Topic("Determinism", d => d.Body("Same YAML, same SVG.")))
 ///     .Topic("Packages", t => t
 ///         .Topic("Beck")
-///         .Topic("Beck.Skia"))
+///         .Topic("Beck.Docs"))
 ///     .ToFence();
 /// </code>
 /// </example>

@@ -1,12 +1,12 @@
 # Beck.MetricsGen
 
 Dev-time code generator for the embedded font-metrics tables the managed
-`EmbeddedMetricsMeasurer` reads. It measures the committed OFL fonts with the **same**
-SkiaSharp + HarfBuzzSharp stack `Beck.Skia`'s `SkiaTextMeasurer` uses, then emits per-glyph
+`EmbeddedMetricsMeasurer` reads. It measures the committed OFL fonts with the **same** managed
+OpenType shaper `OpenTypeTextMeasurer` uses (`Beck.Text.OpenType`), then emits per-glyph
 advance-per-em tables (plus per-em ascent/descent) as `src/Beck/Text/*MetricsData.g.cs`.
 
 This project is **not** packed and **not** in `Beck.slnx` — that solution carries only the
-shipping engine, its Skia plug-in, the sample, the tests, and the docs site. Run it on demand:
+shipping engine, the sample, the tests, and the docs site. Run it on demand:
 
 ```bash
 # Writes SourceSerifMetricsData.g.cs / ArchivoMetricsData.g.cs / ShantellSansMetricsData.g.cs
@@ -48,9 +48,8 @@ network. Weights are the ones the `FontRoles` table resolves (400/500/600/700), 
 - **Source Serif 4 has no Medium (500) static.** Weight 500 resolves to the nearest available
   weight (400) via the measurer's nearest-weight rule. Editorial's role table is predominantly
   400, so the practical impact is nil.
-- **Shantell Sans ships variable-only** — no static release assets, and the pinned shaping stack
-  (HarfBuzzSharp 7.3.0.3 / SkiaSharp 2.88.9, matching `Beck.Skia`) exposes no axis-instancing API.
-  Using a newer shaper just for codegen would diverge from the runtime measurement `Beck.Skia`
-  performs. So Shantell is measured at its **default variable instance** and labelled weight 400;
+- **Shantell Sans ships variable-only** — no static release assets, and the runtime
+  `OpenTypeTextMeasurer` does no axis instancing. Instancing just for codegen would diverge from the runtime
+  measurement it performs. So Shantell is measured at its **default variable instance** and labelled weight 400;
   all requested weights resolve to it. This is exactly the embedded-table contract: an
   approximation the per-text `textLength` guard squeezes to fit.

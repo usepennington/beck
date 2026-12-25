@@ -3,7 +3,6 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Beck.Tests.CleanLines;
 
@@ -18,7 +17,7 @@ namespace Beck.Tests.CleanLines;
 /// <para>Aesthetics — straight-edge rate, micro-jogs, merged runs, skewed fans — are ratcheted
 /// against <c>Goldens/cleanlines.json</c>: a change may improve them freely, but a regression
 /// beyond the recorded tolerance fails. Re-record with
-/// <c>BECK_REGEN=1 dotnet test --filter FullyQualifiedName~CleanLine</c>, and only when the
+/// <c>BECK_REGEN=1 dotnet test --project tests/Beck.Tests --filter-method "*CleanLine*"</c>, and only when the
 /// numbers moved the right way.</para>
 /// </summary>
 public sealed class CleanLineTests
@@ -81,7 +80,7 @@ public sealed class CleanLineTests
     /// <summary>
     /// The flowchart sibling of <see cref="ChaosMonkey_NoHardViolations"/>: same pipeline, same hard
     /// gate, over <see cref="DiagramFuzzer.FlowchartYaml"/> instead. Reproduce a failing seed with
-    /// <c>BECK_SEED=&lt;seed&gt; BECK_FUZZ=flowchart dotnet test --filter FullyQualifiedName~DumpSeed</c>.
+    /// <c>BECK_SEED=&lt;seed&gt; BECK_FUZZ=flowchart dotnet test --project tests/Beck.Tests --filter-method "*DumpSeed*"</c>.
     /// </summary>
     [Fact]
     public void ChaosMonkey_Flowchart_NoHardViolations()
@@ -173,7 +172,7 @@ public sealed class CleanLineTests
     /// coordinate, a node overlap, a broken tree shape, or an off-centre root. Mindmap violations are
     /// all hard by construction (there is no soft <c>Defect</c> among them), so none is filtered out.
     /// Reproduce a failing seed with
-    /// <c>BECK_SEED=&lt;seed&gt; BECK_FUZZ=mindmap dotnet test --filter FullyQualifiedName~DumpSeed</c>.
+    /// <c>BECK_SEED=&lt;seed&gt; BECK_FUZZ=mindmap dotnet test --project tests/Beck.Tests --filter-method "*DumpSeed*"</c>.
     /// </summary>
     [Fact]
     public void ChaosMonkey_Mindmap_NoHardViolations()
@@ -273,7 +272,7 @@ public sealed class CleanLineTests
     /// on-canvas SVG rather than throw or emit <c>NaN</c>/<c>∞</c>/off-canvas coordinates. Charts have
     /// no routing to score, so this is a pure graceful-degradation gate; every violation is hard.
     /// Reproduce a failing seed with
-    /// <c>BECK_SEED=&lt;seed&gt; BECK_FUZZ=chart dotnet test --filter FullyQualifiedName~DumpSeed</c>.
+    /// <c>BECK_SEED=&lt;seed&gt; BECK_FUZZ=chart dotnet test --project tests/Beck.Tests --filter-method "*DumpSeed*"</c>.
     /// </summary>
     [Fact]
     public void ChaosMonkey_Chart_DegradesGracefully()
@@ -381,7 +380,7 @@ public sealed class CleanLineTests
     /// polylines so a monkey failure can be read by eye. Defaults to the architecture fuzzer; set
     /// <c>BECK_FUZZ=flowchart</c> or <c>BECK_FUZZ=mindmap</c> to dump from
     /// <see cref="DiagramFuzzer.FlowchartYaml"/> / <see cref="DiagramFuzzer.MindMapYaml"/> instead.
-    /// <c>BECK_SEED=468 dotnet test --filter FullyQualifiedName~DumpSeed -l "console;verbosity=detailed"</c>
+    /// <c>BECK_SEED=468 dotnet test --project tests/Beck.Tests --filter-method "*DumpSeed*" -l "console;verbosity=detailed"</c>
     /// </summary>
     [Fact]
     public void DumpSeed()

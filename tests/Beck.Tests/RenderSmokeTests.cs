@@ -1,4 +1,4 @@
-using Beck.Skia;
+using Beck.Text;
 using Xunit;
 
 namespace Beck.Tests;
@@ -13,7 +13,7 @@ public sealed class RenderSmokeTests
     public void RenderCorpusToFiles()
     {
         var font = TestFonts.Spec();
-        using var measurer = new SkiaTextMeasurer(font);
+        var measurer = new OpenTypeTextMeasurer(font);
         var options = new SvgRenderOptions { Measurer = measurer, Font = font };
 
         var corpus = Path.Combine(AppContext.BaseDirectory, "Corpus");
@@ -87,7 +87,7 @@ public sealed class RenderSmokeTests
     public void ScrubModeDrivesAnimationsOffTheViewTimeline()
     {
         var font = TestFonts.Spec();
-        using var measurer = new SkiaTextMeasurer(font);
+        var measurer = new OpenTypeTextMeasurer(font);
         var yaml = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Corpus", "arch-flow.yaml"));
 
         var full = BeckSvg.Render(yaml, new SvgRenderOptions { Measurer = measurer, Font = font });

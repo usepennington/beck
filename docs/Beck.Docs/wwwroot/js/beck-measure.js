@@ -17,7 +17,7 @@ window.beckMeasure = (function () {
 
   return {
     // Returns [advanceWidth, ascent, descent] in CSS px for one text run. Ascent/descent come
-    // from the font's bounding box (constant per font+size), matching Skia's SKFontMetrics.
+    // from the font's bounding box (constant per font+size), matching the server-side measurer's line metrics.
     text: function (t, mono, weight, px) {
       ctx.font = font(mono, weight, px);
       var m = ctx.measureText(t || '');

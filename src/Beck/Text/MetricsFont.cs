@@ -10,7 +10,7 @@ namespace Beck.Text;
 /// <remarks>
 /// This is a data-only key (a plain value-type enum) so it composes cleanly into the
 /// <see cref="BeckStyle"/> record's structural equality and <c>with</c>-derivation. An explicitly
-/// supplied <see cref="SvgRenderOptions.Measurer"/> (e.g. <c>Beck.Skia.SkiaTextMeasurer</c>) always
+/// supplied <see cref="SvgRenderOptions.Measurer"/> (e.g. <see cref="OpenTypeTextMeasurer"/>) always
 /// overrides table selection — the key only steers the built-in fallback measurer.
 /// </remarks>
 public enum MetricsFont

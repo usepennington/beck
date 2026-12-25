@@ -485,7 +485,7 @@ public sealed record StyleTypography
     /// The embedded metrics table the default measurer sizes against — picked to match
     /// <see cref="SansFamily"/> so layout stays correct with no font dependency. Defaults to
     /// <see cref="MetricsFont.Inter"/> (classic). Only steers the built-in fallback measurer: an
-    /// explicit <see cref="SvgRenderOptions.Measurer"/> (e.g. Skia) overrides it. Mono roles resolve
+    /// explicit <see cref="SvgRenderOptions.Measurer"/> (e.g. <see cref="OpenTypeTextMeasurer"/>) overrides it. Mono roles resolve
     /// against the shared IBM Plex Mono coverage regardless of this key.
     /// </summary>
     public MetricsFont MetricsFont { get; init; } = MetricsFont.Inter;

@@ -2,10 +2,10 @@ namespace Beck.Text;
 
 /// <summary>
 /// Describes the fonts a diagram should be measured and rendered with. Lives in
-/// the core assembly (not <c>Beck.Skia</c>) because <see cref="SvgRenderOptions.Font"/>
+/// the core assembly because <see cref="SvgRenderOptions.Font"/>
 /// consumes it to rewrite the emitted <c>--beck-font</c> / <c>--beck-font-mono</c>
 /// tokens and to optionally embed the files as <c>@font-face</c> data URIs. The
-/// same spec is handed to <c>SkiaTextMeasurer</c> for exact shaping.
+/// same spec is handed to <see cref="OpenTypeTextMeasurer"/> for exact shaping.
 /// </summary>
 public sealed class BeckFontSpec
 {

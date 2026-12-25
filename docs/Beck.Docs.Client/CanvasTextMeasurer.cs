@@ -42,7 +42,7 @@ public sealed class CanvasTextMeasurer : ITextMeasurer
         var width = m[0];
 
         // CSS letter-spacing adds a gap after every character (Chrome keeps the trailing gap) —
-        // applied here, not in the canvas font string, to match SkiaTextMeasurer exactly.
+        // applied here, not in the canvas font string, to match OpenTypeTextMeasurer exactly.
         if (spec.LetterSpacingEm != 0 && t.Length > 0)
         {
             width += t.Length * spec.LetterSpacingEm * spec.SizePx;

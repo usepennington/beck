@@ -95,7 +95,7 @@ string fence = new MindMapDiagramBuilder("Beck")
         .Topic("Determinism", d => d.Body("Same YAML, same SVG.")))
     .Topic("Packages", t => t
         .Topic("Beck")
-        .Topic("Beck.Skia"))
+        .Topic("Beck.Docs"))
     .Topic("Roadmap", t => t.Ghost()   // a not-yet-real branch: neutral, dashed, "planned"
         .Topic("Plugins")
         .Topic("Themes"))

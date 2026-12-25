@@ -247,7 +247,7 @@ deterministic, shared-cycle, and inside the reduced-motion guard.
 
 `enum MetricsFont` (namespace `Beck.Rendering.Text`) selects the embedded metrics table the built-in
 fallback measurer sizes against — pick the one matching `StyleTypography.SansFamily` so layout stays
-correct with no font dependency. An explicit `SvgRenderOptions.Measurer` (e.g. Skia) overrides it.
+correct with no font dependency. An explicit `SvgRenderOptions.Measurer` (e.g. `OpenTypeTextMeasurer`) overrides it.
 Mono roles always resolve against the shared IBM Plex Mono coverage.
 
 | value | sans slot |

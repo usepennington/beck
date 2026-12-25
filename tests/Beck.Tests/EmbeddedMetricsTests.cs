@@ -116,7 +116,7 @@ public sealed class EmbeddedMetricsTests
     public void ResolveMeasurer_ExplicitMeasurer_OverridesTableSelection()
     {
         var explicitMeasurer = new StubMeasurer();
-        // Even with a non-Inter style, an explicitly-set measurer wins (Skia exactness is preserved).
+        // Even with a non-Inter style, an explicitly-set measurer wins (font-file exactness is preserved).
         var chosen = BeckSvg.ResolveMeasurer(
             new SvgRenderOptions { Measurer = explicitMeasurer }, SerifStyle);
         Assert.Same(explicitMeasurer, chosen);

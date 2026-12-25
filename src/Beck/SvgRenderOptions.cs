@@ -69,7 +69,7 @@ public enum TextLengthGuard
 {
     /// <summary>On every measured text run (default) — compresses glyphs a few percent on a font mismatch.</summary>
     All,
-    /// <summary>Only when the fallback metrics measurer was used (skip it under exact Skia measurement).</summary>
+    /// <summary>Only when the fallback metrics measurer was used (skip it under exact font-file measurement).</summary>
     FallbackOnly,
     /// <summary>Never emit the guard.</summary>
     Off,
@@ -88,7 +88,7 @@ public sealed record SvgRenderOptions
     /// <summary>
     /// Fonts to render (and optionally embed) into the SVG. Rewrites the
     /// <c>--beck-font</c> / <c>--beck-font-mono</c> tokens so the artifact asks
-    /// for the measured font. Skia users pass the same spec to their measurer.
+    /// for the measured font. <see cref="OpenTypeTextMeasurer"/> users pass the same spec to their measurer.
     /// </summary>
     public BeckFontSpec? Font { get; init; }
 

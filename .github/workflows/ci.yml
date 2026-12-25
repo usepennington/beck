@@ -1,4 +1,4 @@
-# PR / push validation: build the whole .NET solution (the Beck engine, Beck.Skia, the tests,
+# PR / push validation: build the whole .NET solution (the Beck engine, the tests,
 # the authoring sample, and the docs site against Pennington from NuGet) and run the test suite.
 # This is the guardrail that catches an engine regression or a docs/Pennington version mismatch
 # before the deploy and publish workflows run.
@@ -15,21 +15,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0   # MinVer reads git history when projects build in Release
 
+      # 11.0.x SDK (pinned by global.json) builds everything; the 10.0.x runtime runs the tests.
       # NOTE: keep these as bare versions — inline comments inside the block scalar are parsed as
       # part of the version string and break setup-dotnet.
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
-            8.0.x
             10.0.x
+            11.0.x
 
       - name: Build solution
         run: dotnet build Beck.slnx -c Release
 
       - name: Test
-        run: dotnet test tests/Beck.Tests/Beck.Tests.csproj -c Release --no-build
+        run: dotnet test --project tests/Beck.Tests/Beck.Tests.csproj -c Release --no-build
