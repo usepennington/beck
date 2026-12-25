@@ -9,7 +9,7 @@ namespace Beck.Tests;
 /// default render path (which resolves the style internally to <see cref="BeckStyle.Classic"/>)
 /// must be byte-for-byte identical to threading <see cref="BeckStyle.Classic"/> explicitly through
 /// the internal <see cref="SvgRenderer.Render"/> seam — including a <c>with</c>-copy of Classic,
-/// proving the record indirection is transparent. Uses the default managed measurer (no Skia /
+/// proving the record indirection is transparent. Uses the default embedded-metrics measurer (no
 /// TestFonts coupling): this exercises plumbing, not measurement. Covers every corpus file and the
 /// theme/animation option axes.
 /// </summary>

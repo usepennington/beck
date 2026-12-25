@@ -36,8 +36,8 @@ public readonly record struct TextMetrics(double Width, double Ascent, double De
 /// <summary>
 /// Measures a single-line text run for a given typographic role. The default
 /// implementation (<see cref="InterMetricsMeasurer"/>) uses an embedded metrics
-/// table for Inter / IBM Plex Mono; <c>Beck.Skia</c> supplies an exact
-/// SkiaSharp + HarfBuzz shaping measurer when the user provides font files.
+/// table for Inter / IBM Plex Mono; <see cref="OpenTypeTextMeasurer"/> is the exact,
+/// fully managed OpenType shaping measurer for when the user provides font files.
 /// </summary>
 public interface ITextMeasurer
 {
@@ -55,7 +55,7 @@ public interface ITextMeasurer
     /// classic-sized box the guard would then squeeze glyphs into.
     /// <para>Source-compatible default: a measurer that does not override this ignores the override and
     /// measures the classic <paramref name="role"/>. The engine's own measurers
-    /// (<see cref="EmbeddedMetricsMeasurer"/>, <c>Beck.Skia.SkiaTextMeasurer</c>) override it to honour
+    /// (<see cref="EmbeddedMetricsMeasurer"/>, <see cref="OpenTypeTextMeasurer"/>) override it to honour
     /// <paramref name="spec"/>; the small residual delta under a non-overriding measurer is absorbed by
     /// the <c>textLength</c> guard exactly as an approximate measurer's is. For classic input
     /// (<paramref name="spec"/> == <c>FontRoles.Of(role)</c>) it is byte-identical to the two-arg call.</para>
@@ -69,7 +69,7 @@ public interface ITextMeasurer
     /// <see cref="TextLengthGuard.FallbackOnly"/> mode: the per-text <c>textLength</c> guard is emitted
     /// only for approximate measurements. Defaults to <c>true</c> (conservative — a custom measurer
     /// that does not opt out still gets guards), so existing implementations need no change.
-    /// An exact, font-file-backed measurer (e.g. <c>Beck.Skia.SkiaTextMeasurer</c>) overrides this to
+    /// An exact, font-file-backed measurer (<see cref="OpenTypeTextMeasurer"/>) overrides this to
     /// <c>false</c>.
     /// </summary>
     bool IsApproximate => true;

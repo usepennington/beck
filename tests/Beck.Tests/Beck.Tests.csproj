@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- xunit.v3 test projects are stand-alone executables. -->
+    <OutputType>Exe</OutputType>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
@@ -12,24 +14,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Beck\Beck.csproj" />
-    <ProjectReference Include="..\..\src\Beck.Skia\Beck.Skia.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="xunit" />
-    <PackageReference Include="xunit.runner.visualstudio" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <!-- Skia/HarfBuzz natives for the ubuntu CI runner (the base packages ship win/mac natives
-         only; the Skia parity + render-smoke tests load real font files through Beck.Skia).
-         VersionOverride: the central pins track the 4.x line Ashcroft forces on the docs app,
-         but THIS graph resolves Beck.Skia's 2.88.9/7.3.0.3 managed bindings, and the native
-         libSkiaSharp/libHarfBuzzSharp must match the managed line exactly. NoDependencies:
-         no fontconfig needed — the tests load their pinned font files explicitly. -->
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" VersionOverride="2.88.9" />
-    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" VersionOverride="7.3.0.3" />
+    <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
   <ItemGroup>
@@ -38,6 +26,11 @@
     <None Update="Goldens\**\*"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></None>
     <!-- Pinned Inter + IBM Plex Mono (the fallback fonts) for the measurement gate. -->
     <None Update="fonts\**\*"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></None>
+    <!-- Every other font committed to the repo (the docs site's IBM Plex Sans, the metrics-table
+         families: Source Serif 4 OTF/CFF, Archivo, variable Shantell Sans) so the managed OpenType
+         shaper is gated across formats, not just Inter. -->
+    <None Include="..\..\docs\Beck.Docs\fonts\*.ttf" Link="fonts\docs\%(Filename)%(Extension)"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></None>
+    <None Include="..\..\tools\Beck.MetricsGen\fonts\**\*.ttf;..\..\tools\Beck.MetricsGen\fonts\**\*.otf" Link="fonts\gen\%(Filename)%(Extension)"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></None>
   </ItemGroup>
 
 </Project>

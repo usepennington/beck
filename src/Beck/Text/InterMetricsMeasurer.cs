@@ -11,7 +11,7 @@ namespace Beck.Text;
 /// This measures against Inter/Plex regardless of the font the SVG actually asks for, so card
 /// sizing is a close <em>approximation</em> — the per-text <c>textLength</c> guard absorbs the
 /// small mismatch. For pixel-accurate sizing over your site's real fonts, pass a
-/// <c>Beck.Skia.SkiaTextMeasurer</c> (see the install guide).
+/// <see cref="OpenTypeTextMeasurer"/> (see the install guide).
 /// </remarks>
 public sealed class InterMetricsMeasurer : ITextMeasurer
 {

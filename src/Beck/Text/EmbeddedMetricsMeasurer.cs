@@ -10,7 +10,7 @@ namespace Beck.Text;
 /// Measures against the embedded family regardless of the font the SVG actually asks for, so card
 /// sizing is a close <em>approximation</em> — the per-text <c>textLength</c> guard absorbs the small
 /// mismatch. For pixel-accurate sizing over a host's real fonts, pass a
-/// <c>Beck.Skia.SkiaTextMeasurer</c> on <see cref="SvgRenderOptions.Measurer"/>, which overrides table
+/// <see cref="OpenTypeTextMeasurer"/> on <see cref="SvgRenderOptions.Measurer"/>, which overrides table
 /// selection entirely. Advances are a plain per-glyph sum, so kerning and ligatures are not modelled —
 /// negligible for the short Latin labels diagrams use. Mono roles always resolve against the shared
 /// IBM Plex Mono coverage every table carries.
@@ -79,7 +79,7 @@ public sealed class EmbeddedMetricsMeasurer : ITextMeasurer
     }
 
     // CSS letter-spacing adds a gap after every character (Chrome keeps the trailing gap) —
-    // applied identically to SkiaTextMeasurer so the two measurers agree bar the glyph advances.
+    // applied identically to OpenTypeTextMeasurer so the two measurers agree bar the glyph advances.
     private static double ApplyLetterSpacing(double width, int length, FontRoleSpec s, double size) =>
         s.LetterSpacingEm != 0 && length > 0 ? width + length * s.LetterSpacingEm * size : width;
 

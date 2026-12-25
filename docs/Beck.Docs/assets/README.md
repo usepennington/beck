@@ -15,7 +15,7 @@ browser is the only faithful renderer, so the art is screenshot once and committ
 ## Regenerating (only needed if the brand palette or hero diagram changes)
 
 1. Render the diagram to static dark SVG exactly as the site would:
-   `BeckSvg.Render(yaml, new SvgRenderOptions { Measurer = skiaOverSiteFonts, Font = spec,
+   `BeckSvg.Render(yaml, new SvgRenderOptions { Measurer = openTypeOverSiteFonts, Font = spec,
    Animation = AnimationMode.Static, Theme = ThemeMode.Dark })`.
 2. Open `social-card-art.template.html`, replace the `<!--SVG-->` placeholder with that SVG,
    and serve it over http (browsers block `file://` font loads).

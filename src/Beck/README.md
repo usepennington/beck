@@ -63,20 +63,19 @@ the public `BeckStyle` record; derive your own with a `with` expression and regi
 
 Beck sizes every card to its text. Out of the box it measures with an embedded Inter + IBM Plex
 Mono metrics table — zero configuration, no native dependencies. For pixel-exact sizing in your
-site's own fonts, add the **`Beck.Skia`** package and pass a `SkiaTextMeasurer` pointed at the same
-font files your CSS serves:
+site's own fonts, pass the built-in `OpenTypeTextMeasurer` — a managed OpenType shaper (kerning,
+ligatures; still no native dependencies) — pointed at the same font files your CSS serves:
 
 ```csharp
-using Beck.Rendering;
-using Beck.Rendering.Text;
-using Beck.Skia;
+using Beck;
+using Beck.Text;
 
 var font = new BeckFontSpec
 {
     Family = "IBM Plex Sans",
     Files = new Dictionary<int, string> { [400] = "fonts/IBMPlexSans-Regular.ttf" /* … */ },
 };
-using var measurer = new SkiaTextMeasurer(font);
+var measurer = new OpenTypeTextMeasurer(font);
 string svg = BeckSvg.Render(yaml, new SvgRenderOptions { Measurer = measurer, Font = font });
 ```
 

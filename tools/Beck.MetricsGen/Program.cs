@@ -1,15 +1,14 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
-using HarfBuzzSharp;
-using SkiaSharp;
+using Beck.Text.OpenType;
 
 // Beck.MetricsGen — offline codegen for the embedded font-metrics tables the managed
 // EmbeddedMetricsMeasurer reads (src/Beck/Text/*MetricsData.g.cs). Each table mirrors
 // InterMetricsData exactly in shape (SansWeights/SansAscii/SansExtra + Mono*), differing only
-// in data and class name. Measures the committed OFL fonts with HarfBuzz/Skia — the same stack
-// Beck.Skia's SkiaTextMeasurer uses — so a table matches what a host supplying these fonts would
-// measure. Mono coverage reuses IBM Plex Mono verbatim (identical to the Inter table).
+// in data and class name. Measures the committed OFL fonts with Beck's managed OpenType shaper —
+// the same code OpenTypeTextMeasurer runs — so a table matches what a host supplying these fonts
+// would measure. Mono coverage reuses IBM Plex Mono verbatim (identical to the Inter table).
 //
 //   dotnet run --project tools/Beck.MetricsGen -c Release [<outputDir>]
 //
@@ -70,9 +69,8 @@ var families = new Family[]
             (800, "Archivo-ExtraBold.ttf"),
         }),
 
-    // Shantell Sans — VARIABLE-ONLY family (no static release assets; the shipping HarfBuzz 7.3.0.3
-    // and SkiaSharp 2.88.9 expose no axis-instancing API, and using a newer shaper would diverge from
-    // Beck.Skia's runtime measurement). Measured at the font's default variable instance and labelled
+    // Shantell Sans — VARIABLE-ONLY family (no static release assets, and the runtime
+    // OpenTypeTextMeasurer does no axis instancing, so instancing here would diverge from it). Measured at the font's default variable instance and labelled
     // 400: a weight-invariant approximation the textLength guard absorbs, exactly the embedded-table
     // contract. Sketch's role table is predominantly one weight, so the practical error is tiny.
     new("ShantellSansMetricsData", "Shantell Sans",
@@ -102,7 +100,7 @@ static string Emit(Family fam, int[] extras, (int W, string File)[] mono, string
 
     for (int wi = 0; wi < weights.Length; wi++)
     {
-        using var f = Loaded.Open(Path.Combine(fam.Dir, fam.Weights[wi].Item2));
+        var f = Loaded.Open(Path.Combine(fam.Dir, fam.Weights[wi].Item2));
         (sansAscent[wi], sansDescent[wi]) = f.VMetrics();
 
         ascii[wi] = new double[95];
@@ -126,7 +124,7 @@ static string Emit(Family fam, int[] extras, (int W, string File)[] mono, string
     var monoAdvance = new double[mono.Length];
     for (int wi = 0; wi < mono.Length; wi++)
     {
-        using var f = Loaded.Open(Path.Combine(monoDir, mono[wi].File));
+        var f = Loaded.Open(Path.Combine(monoDir, mono[wi].File));
         (monoAscent[wi], monoDescent[wi]) = f.VMetrics();
         monoAdvance[wi] = f.Advance('x') ?? 0.6;
     }
@@ -185,53 +183,27 @@ static string ToolDir([CallerFilePath] string path = "") => Path.GetDirectoryNam
 
 internal sealed record Family(string ClassName, string Display, string Dir, (int, string)[] Weights);
 
-/// <summary>A loaded face — HarfBuzz for shaping advances, Skia for vertical metrics.</summary>
-internal sealed class Loaded : IDisposable
+/// <summary>A loaded face, read and shaped by Beck's own managed OpenType engine.</summary>
+internal sealed class Loaded
 {
-    private readonly SKTypeface _typeface;
-    private readonly HarfBuzzSharp.Font _hb;
-    private readonly Face _face;
-    private readonly Blob _blob;
-    private readonly int _upem;
+    private readonly OpenTypeFont _font;
 
-    private Loaded(SKTypeface t, HarfBuzzSharp.Font h, Face fa, Blob b, int upem)
-        => (_typeface, _hb, _face, _blob, _upem) = (t, h, fa, b, upem);
+    private Loaded(OpenTypeFont font) => _font = font;
 
-    public static Loaded Open(string path)
-    {
-        var typeface = SKTypeface.FromFile(path) ?? throw new FileNotFoundException(path);
-        var blob = Blob.FromFile(path);
-        var face = new Face(blob, 0);
-        int upem = face.UnitsPerEm;
-        var hb = new HarfBuzzSharp.Font(face);
-        hb.SetFunctionsOpenType();
-        hb.SetScale(upem, upem);
-        return new Loaded(typeface, hb, face, blob, upem);
-    }
+    public static Loaded Open(string path) => new(OpenTypeFont.Load(path));
 
     /// <summary>Advance-per-em for one codepoint, or null if the font has no glyph for it.</summary>
     public double? Advance(int codepoint)
     {
-        using var buffer = new HarfBuzzSharp.Buffer();
-        buffer.AddUtf16(char.ConvertFromUtf32(codepoint));
-        buffer.GuessSegmentProperties();
-        _hb.Shape(buffer);
-        var infos = buffer.GlyphInfos;
-        if (infos.Length == 0 || infos[0].Codepoint == 0) return null; // .notdef → absent
-        long adv = 0;
-        foreach (var p in buffer.GlyphPositions) adv += p.XAdvance;
-        return adv / (double)_upem;
+        var glyphs = _font.Shape(char.ConvertFromUtf32(codepoint));
+        if (glyphs.Count == 0 || glyphs[0].GlyphId == 0)
+        {
+            return null; // .notdef → absent
+        }
+
+        return glyphs.Sum(g => (long)g.Advance) / (double)_font.UnitsPerEm;
     }
 
-    public (double Ascent, double Descent) VMetrics()
-    {
-        using var font = new SKFont(_typeface, 1f);
-        font.GetFontMetrics(out var m);
-        return (-m.Ascent, m.Descent); // at size 1, metrics are per-em
-    }
-
-    public void Dispose()
-    {
-        _hb.Dispose(); _face.Dispose(); _blob.Dispose(); _typeface.Dispose();
-    }
+    public (double Ascent, double Descent) VMetrics() =>
+        (_font.Ascent / (double)_font.UnitsPerEm, _font.Descent / (double)_font.UnitsPerEm);
 }

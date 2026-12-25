@@ -88,7 +88,7 @@ if (which == "mindmap")
         .Topic("Packages", t => t
             .Accent(AccentToken.Success)
             .Topic("Beck", b => b.Items("engine", "authoring"))
-            .Topic("Beck.Skia"))
+            .Topic("Beck.Docs"))
         .Topic("Theming", t => t
             .Topic("CSS variables")
             .Topic("Dark mode"))

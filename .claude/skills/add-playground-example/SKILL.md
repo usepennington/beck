@@ -99,14 +99,14 @@ YAML. Verify one of these ways:
   public void PlaygroundExampleRenders(string name)
   {
       var font = TestFonts.Spec();
-      using var measurer = new SkiaTextMeasurer(font);
+      var measurer = new OpenTypeTextMeasurer(font);
       var path = Path.Combine(/* repo root */, "docs", "Beck.Docs", "wwwroot", "examples", name + ".beck.yaml");
       var info = BeckSvg.RenderWithInfo(File.ReadAllText(path), new SvgRenderOptions { Measurer = measurer, Font = font });
       Assert.StartsWith("<svg", info.Svg);
   }
   ```
 
-  Run: `dotnet test tests/Beck.Tests/Beck.Tests.csproj --filter "FullyQualifiedName~PlaygroundExampleRenders"`.
+  Run: `dotnet test --project tests/Beck.Tests/Beck.Tests.csproj --filter-method "*PlaygroundExampleRenders*"`.
   Dump `info.Svg` to a file and confirm the **viewBox starts at `0 0`** and there are **no negative
   path coordinates** — off-canvas routes are the signature of a routing regression.
 

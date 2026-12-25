@@ -1,4 +1,4 @@
-using Beck.Skia;
+using Beck.Text;
 using Beck.Svg;
 using Xunit;
 
@@ -47,7 +47,7 @@ public sealed class IconSanitizerTests
     public void HostilePayload_NeverReachesRenderedSvg()
     {
         var font = TestFonts.Spec();
-        using var measurer = new SkiaTextMeasurer(font);
+        var measurer = new OpenTypeTextMeasurer(font);
         var options = new SvgRenderOptions { Measurer = measurer, Font = font };
 
         var yaml =
@@ -68,7 +68,7 @@ public sealed class IconSanitizerTests
     public void BenignPayload_IsSplicedIntoRenderedSvg()
     {
         var font = TestFonts.Spec();
-        using var measurer = new SkiaTextMeasurer(font);
+        var measurer = new OpenTypeTextMeasurer(font);
         var options = new SvgRenderOptions { Measurer = measurer, Font = font };
 
         var yaml =

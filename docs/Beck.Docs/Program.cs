@@ -39,7 +39,7 @@ builder.Services.AddPennington(penn =>
     };
 });
 
-// The shared C# Beck renderer: one Skia measurer over the site's fonts, reused by the
+// The shared C# Beck renderer: one exact (managed OpenType) measurer over the site's fonts, reused by the
 // build-time fence preprocessor and the live playground (see BeckDiagramRenderer).
 builder.Services.AddSingleton<BeckDiagramRenderer>();
 

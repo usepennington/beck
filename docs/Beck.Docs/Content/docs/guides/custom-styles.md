@@ -89,7 +89,7 @@ token list and what each paints, see the [theme tokens](/docs/reference/yaml#col
 If you change `Typography.SansFamily`, set `Typography.MetricsFont` to the embedded table that
 matches it, so the built-in measurer sizes cards correctly with no font dependency. The choices are
 `Inter`, `SourceSerif`, `Archivo`, and `ShantellSans`; mono roles always use IBM Plex Mono. If you
-run an exact `SvgRenderOptions.Measurer` (Skia over your real font files), it overrides this key and
+run an exact `SvgRenderOptions.Measurer` (`OpenTypeTextMeasurer` over your real font files), it overrides this key and
 the metrics table is irrelevant.
 
 ```csharp

@@ -21,15 +21,9 @@ Beck renders diagrams with **`Beck`**, a pure-C# package — no Node, no browser
 dotnet add package Beck
 ```
 
-For card sizing that exactly matches the fonts your site renders in, also add
-**`Beck.Skia`** — strongly recommended, and covered in [Measure with your own
-fonts](#measure-with-your-own-fonts) below:
-
-```bash
-dotnet add package Beck.Skia
-```
-
-Both target net8.0 and later.
+That one package is everything: its only dependency is YamlDotNet, there are no native binaries,
+and it includes the exact font measurer covered in [Measure with your own
+fonts](#measure-with-your-own-fonts) below. It targets net8.0 and later.
 
 ## Render a diagram
 
@@ -83,15 +77,15 @@ little too tight or too roomy. A per-text `textLength` guard keeps text from eve
 fit won't be pixel-perfect.
 
 > [!IMPORTANT]
-> **For diagrams that match your site's design, measure with your site's actual fonts.** Add
-> `Beck.Skia` and pass a `SkiaTextMeasurer` — it shapes text with HarfBuzz over the exact
-> `.ttf` files the browser will draw, so card sizing is exact. This is how these docs render every
-> diagram, and it's the recommended setup for anything you ship.
+> **For diagrams that match your site's design, measure with your site's actual fonts.** Pass an
+> `OpenTypeTextMeasurer` — Beck's built-in, fully managed OpenType shaper reads the exact
+> `.ttf`/`.otf` files the browser will draw and applies their kerning and ligatures, so card sizing
+> is exact. This is how these docs render every diagram, and it's the recommended setup for
+> anything you ship.
 
 ```csharp
-using Beck.Rendering;
-using Beck.Skia;
-using Beck.Rendering.Text;
+using Beck;
+using Beck.Text;
 
 // Point the spec at the same font files your CSS serves to the browser.
 var font = new BeckFontSpec
@@ -110,14 +104,18 @@ var font = new BeckFontSpec
         [400] = "wwwroot/fonts/IBMPlexMono-Regular.ttf",
     },
 };
-using var measurer = new SkiaTextMeasurer(font);
+var measurer = new OpenTypeTextMeasurer(font);
 
 string svg = BeckSvg.Render(yaml, new SvgRenderOptions { Measurer = measurer, Font = font });
 ```
 
 Passing `Font` also rewrites the SVG's `--beck-font` tokens to ask for those families, so what you
-measure and what the browser draws are the same. A `SkiaTextMeasurer` caches its faces and is safe to
-share, so build one and reuse it across every render.
+measure and what the browser draws are the same. An `OpenTypeTextMeasurer` caches its fonts and is
+thread-safe, so build one and reuse it across every render.
+
+It is exact for Latin, Greek, Cyrillic and CJK text. Scripts that need complex shaping (Arabic,
+Indic, …) are measured approximately, variable fonts are measured at their default instance, and
+font files must be `.ttf`, `.otf` or `.ttc` — not WOFF/WOFF2.
 
 ## Make diagrams match your site
 

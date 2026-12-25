@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
-using HarfBuzzSharp;
-using SkiaSharp;
+using Beck.Text.OpenType;
 using Xunit;
 
 namespace Beck.Tests;
@@ -9,11 +8,11 @@ namespace Beck.Tests;
 /// <summary>
 /// Offline generator for <c>Beck.Rendering/Text/InterMetricsData.g.cs</c> — the embedded
 /// per-glyph advance table the managed <c>InterMetricsMeasurer</c> reads. Measures the committed
-/// Inter (sans) and IBM Plex Mono TTFs with HarfBuzz/Skia exactly the way <c>SkiaTextMeasurer</c>
+/// Inter (sans) and IBM Plex Mono TTFs with the managed OpenType shaper exactly the way <c>OpenTypeTextMeasurer</c>
 /// does, then emits advance-per-em for a Latin charset per weight, plus per-em ascent/descent.
 ///
 /// Not run in CI (writes a source file). Regenerate manually:
-/// <code>BECK_GEN_METRICS=1 dotnet test --filter FullyQualifiedName~MetricsTableGenerator</code>
+/// <code>BECK_GEN_METRICS=1 dotnet test --project tests/Beck.Tests --filter-method "*MetricsTableGenerator*"</code>
 /// </summary>
 public class MetricsTableGenerator
 {
@@ -68,7 +67,7 @@ public class MetricsTableGenerator
 
         for (var wi = 0; wi < _sansWeights.Length; wi++)
         {
-            using var f = Loaded.Open(Font(mono: false, _sansWeights[wi]));
+            var f = Loaded.Open(Font(mono: false, _sansWeights[wi]));
             (sansAscent[wi], sansDescent[wi]) = f.VMetrics();
 
             ascii[wi] = new double[95];
@@ -129,7 +128,7 @@ public class MetricsTableGenerator
         var monoAdvance = new double[_monoWeights.Length];
         for (var wi = 0; wi < _monoWeights.Length; wi++)
         {
-            using var f = Loaded.Open(Font(mono: true, _monoWeights[wi]));
+            var f = Loaded.Open(Font(mono: true, _monoWeights[wi]));
             (monoAscent[wi], monoDescent[wi]) = f.VMetrics();
             monoAdvance[wi] = f.Advance('x') ?? 0.6; // fixed-pitch: every glyph shares this advance
         }
@@ -156,62 +155,28 @@ public class MetricsTableGenerator
         sb.Append("    public static readonly double[] ").Append(name).Append(" = { ")
           .Append(string.Join(", ", vals.Select(D))).AppendLine(" };");
 
-    /// <summary>A loaded face — HarfBuzz for shaping advances, Skia for vertical metrics.</summary>
-    private sealed class Loaded : IDisposable
+    /// <summary>A loaded face, read and shaped by the managed OpenType engine.</summary>
+    private sealed class Loaded
     {
-        private readonly SKTypeface _typeface;
-        private readonly Font _hb;
-        private readonly Face _face;
-        private readonly Blob _blob;
-        private readonly int _upem;
+        private readonly OpenTypeFont _font;
 
-        private Loaded(SKTypeface t, Font h, Face fa, Blob b, int upem)
-            => (_typeface, _hb, _face, _blob, _upem) = (t, h, fa, b, upem);
+        private Loaded(OpenTypeFont font) => _font = font;
 
-        public static Loaded Open(string path)
-        {
-            var typeface = SKTypeface.FromFile(path) ?? throw new FileNotFoundException(path);
-            var blob = Blob.FromFile(path);
-            var face = new Face(blob, 0);
-            var upem = face.UnitsPerEm;
-            var hb = new Font(face);
-            hb.SetFunctionsOpenType();
-            hb.SetScale(upem, upem);
-            return new Loaded(typeface, hb, face, blob, upem);
-        }
+        public static Loaded Open(string path) => new(OpenTypeFont.Load(path));
 
         /// <summary>Advance-per-em for one codepoint, or null if the font has no glyph for it.</summary>
         public double? Advance(int codepoint)
         {
-            using var buffer = new HarfBuzzSharp.Buffer();
-            buffer.AddUtf16(char.ConvertFromUtf32(codepoint));
-            buffer.GuessSegmentProperties();
-            _hb.Shape(buffer);
-            var infos = buffer.GlyphInfos;
-            if (infos.Length == 0 || infos[0].Codepoint == 0)
+            var glyphs = _font.Shape(char.ConvertFromUtf32(codepoint));
+            if (glyphs.Count == 0 || glyphs[0].GlyphId == 0)
             {
                 return null; // .notdef → absent
             }
 
-            long adv = 0;
-            foreach (var p in buffer.GlyphPositions)
-            {
-                adv += p.XAdvance;
-            }
-
-            return adv / (double)_upem;
+            return glyphs.Sum(g => (long)g.Advance) / (double)_font.UnitsPerEm;
         }
 
-        public (double Ascent, double Descent) VMetrics()
-        {
-            using var font = new SKFont(_typeface, 1f);
-            font.GetFontMetrics(out var m);
-            return (-m.Ascent, m.Descent); // at size 1, metrics are per-em
-        }
-
-        public void Dispose()
-        {
-            _hb.Dispose(); _face.Dispose(); _blob.Dispose(); _typeface.Dispose();
-        }
+        public (double Ascent, double Descent) VMetrics() =>
+            (_font.Ascent / (double)_font.UnitsPerEm, _font.Descent / (double)_font.UnitsPerEm);
     }
 }

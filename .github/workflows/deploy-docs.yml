@@ -7,7 +7,7 @@
 # Build notes:
 #   - Every diagram renders at build time via the pure-C# engine (BeckSvgPreprocessor); the
 #     interactive playground ships as a Blazor WebAssembly island. No Node toolchain.
-#   - global.json pins the .NET 10 SDK; the Beck package targets net8.0, so install both.
+#   - global.json pins the .NET 11 SDK, which the net11.0 docs site builds and runs on.
 #   - Pennington is restored from NuGet (no local b:\penn checkout needed).
 #   - Pennington emits underscore folders (_content/, _framework/); the .nojekyll marker stops
 #     GitHub Pages' Jekyll step from silently stripping them.
@@ -33,19 +33,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0   # MinVer reads git history when the Beck engine builds in Release
 
-      # 10.0.x SDK (pinned by global.json) builds the docs; 8.0.x covers the net8.0 Beck package
-      # the docs reference. NOTE: keep these as bare versions — inline comments inside the block
-      # scalar are parsed as part of the version string and break setup-dotnet.
+      # 11.0.x SDK (pinned by global.json) builds and runs the net11.0 docs site.
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
+          dotnet-version: 11.0.x
 
       - name: Restore
         run: dotnet restore docs/Beck.Docs/Beck.Docs.csproj
@@ -67,9 +63,10 @@ jobs:
         run: touch docs/Beck.Docs/output/.nojekyll
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: docs/Beck.Docs/output
+          include-hidden-files: true   # keep the .nojekyll marker (dotfiles are dropped by default)
 
   deploy:
     needs: build
@@ -80,4 +77,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

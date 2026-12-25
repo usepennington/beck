@@ -1,7 +1,7 @@
+using Beck.Text;
 using System.Text.RegularExpressions;
 using Beck;
 using Beck.Model;
-using Beck.Skia;
 using Xunit;
 using Author = Beck.Authoring;
 
@@ -19,7 +19,7 @@ public sealed class ChartTests
 
     private static string Render(string yaml)
     {
-        using var measurer = new SkiaTextMeasurer(TestFonts.Spec());
+        var measurer = new OpenTypeTextMeasurer(TestFonts.Spec());
         return BeckSvg.Render(yaml, new SvgRenderOptions { Measurer = measurer, Font = TestFonts.Spec() });
     }
 

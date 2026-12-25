@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Beck.Model;
-using Beck.Skia;
 using Beck.Text;
 using Xunit;
 
@@ -27,7 +26,7 @@ public sealed class CardSizeParityTests
         var goldens = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, Wh>>>(
             File.ReadAllText(_golden), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
 
-        using var measurer = new SkiaTextMeasurer(TestFonts.Spec());
+        var measurer = new OpenTypeTextMeasurer(TestFonts.Spec());
         var fails = new List<string>();
         double maxAbs = 0;
         var chec1 = 0;

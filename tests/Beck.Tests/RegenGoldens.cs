@@ -3,7 +3,6 @@ using System.Text.Json.Nodes;
 using Beck.Layout;
 using Beck.Model;
 using Beck.Route;
-using Beck.Skia;
 using Beck.Styles;
 using Beck.Text;
 using Xunit;
@@ -14,7 +13,7 @@ namespace Beck.Tests;
 /// Golden regeneration helper (NOT a gate). Guarded by <c>BECK_REGEN=1</c> so a normal
 /// <c>dotnet test</c> skips it. Regenerates the card-size and route goldens from the current C#
 /// engine — but only the entries that actually changed — so an intentional visual change lands as a
-/// minimal golden diff. Run: <c>BECK_REGEN=1 dotnet test --filter FullyQualifiedName~RegenGoldens</c>.
+/// minimal golden diff. Run: <c>BECK_REGEN=1 dotnet test --project tests/Beck.Tests --filter-method "*RegenGoldens*"</c>.
 /// </summary>
 public sealed class RegenGoldens
 {
@@ -33,7 +32,7 @@ public sealed class RegenGoldens
             return;
         }
 
-        using var measurer = new SkiaTextMeasurer(TestFonts.Spec());
+        var measurer = new OpenTypeTextMeasurer(TestFonts.Spec());
         // Order matters: cards feed layouts, layouts feed routes.
         var cardEdits = RegenCards(measurer);
         var layoutEdits = RegenLayouts();
@@ -87,7 +86,7 @@ public sealed class RegenGoldens
     }
 
     // Update cards.json entries whose C# size now differs from the stored value by >1px.
-    private static int RegenCards(SkiaTextMeasurer measurer)
+    private static int RegenCards(OpenTypeTextMeasurer measurer)
     {
         var path = Path.Combine(_goldenDir, "measure", "cards.json");
         var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();

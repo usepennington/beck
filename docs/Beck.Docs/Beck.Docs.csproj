@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <LangVersion>preview</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -22,10 +22,9 @@
     <ProjectReference Include="..\Beck.Docs.Client\Beck.Docs.Client.csproj" />
     <!-- Beck: the pure-C# engine. Turns ```beck fences into static self-animating SVG at
          build time (BeckSvgPreprocessor) — no client JS — and provides the DiagramBuilder
-         authoring API the API docs describe. Beck.Skia supplies exact text measurement
-         over the site's own fonts. -->
+         authoring API the API docs describe. Its managed OpenTypeTextMeasurer gives exact
+         text measurement over the site's own fonts. -->
     <ProjectReference Include="..\..\src\Beck\Beck.csproj" />
-    <ProjectReference Include="..\..\src\Beck.Skia\Beck.Skia.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -55,6 +54,11 @@
     <!-- Composes the per-page social-card PNGs (og:image) that Pennington's SocialCards
          hook requests — text drawn over the pre-baked diagram art in assets/. -->
     <PackageReference Include="Ashcroft" />
+    <!-- Ashcroft's rasterizer. Referenced directly (not just transitively) so the managed
+         bindings resolve to the centrally pinned versions the Linux natives below match. Diagram
+         rendering itself never touches Skia. -->
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="HarfBuzzSharp" />
     <!-- Skia/HarfBuzz natives for the ubuntu deploy runner (base packages ship only
          Win32/macOS natives). Harmless elsewhere — RID-selected at publish/run time. -->
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />

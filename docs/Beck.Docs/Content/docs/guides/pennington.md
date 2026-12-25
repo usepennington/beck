@@ -84,12 +84,8 @@ Custom styles you register in `SvgRenderOptions.Styles` are addressable the same
 By default Beck measures text against embedded Inter/IBM Plex Mono metrics, and every label carries
 a `textLength` guard so a font mismatch squeezes glyphs slightly instead of breaking layout. If your
 site renders diagrams in different fonts, cards drift a little tight or roomy — for anything you
-publish, add the optional **`Beck.Skia`** package and point a `SkiaTextMeasurer` at the `.ttf` files
-your CSS actually serves:
-
-```bash
-dotnet add package Beck.Skia
-```
+publish, point Beck's built-in `OpenTypeTextMeasurer` (namespace `Beck.Text`, pure managed code)
+at the `.ttf`/`.otf` files your CSS actually serves:
 
 ```csharp
 var font = new BeckFontSpec
@@ -110,7 +106,7 @@ builder.Services.AddPenningtonBeck(beck =>
     beck.RenderOptions = new SvgRenderOptions
     {
         Font = font,
-        Measurer = new SkiaTextMeasurer(font),
+        Measurer = new OpenTypeTextMeasurer(font),
     };
 });
 ```

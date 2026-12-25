@@ -285,7 +285,7 @@ topics:
         body: Same YAML, same SVG.
   - title: Packages
     accent: success
-    children: [Beck, Beck.Skia]
+    children: [Beck, Beck.Docs]
 ```
 
 ### `type: chart` — series

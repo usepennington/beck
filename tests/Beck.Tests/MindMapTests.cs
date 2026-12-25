@@ -2,7 +2,6 @@ using Beck.Layout;
 using Beck.Model;
 using Beck.Text;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace Beck.Tests;
 
